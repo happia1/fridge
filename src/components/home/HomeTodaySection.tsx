@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { IconCalendar } from "@tabler/icons-react";
 import { SectionLabel } from "@/components/home/SectionLabel";
 import { TodayEvents } from "@/components/home/TodayEvents";
@@ -9,10 +10,13 @@ import { TodoSheet } from "@/components/schedule/TodoSheet";
 import { AddTemplatePicker, type TemplateType } from "@/components/schedule/AddTemplatePicker";
 import { useToast } from "@/components/ui/Toast";
 import { toggleTodoDone, type ScheduleInput, type TodoInput } from "@/app/(main)/schedule/actions";
+import type { NaverEvent } from "@/lib/naverCalendar.server";
+import { mirror } from "@/lib/homeTheme";
 import type { Schedule, Todo } from "@/types";
 
 export function HomeTodaySection({
   todaySchedules,
+  naverEvents,
   todayTodos,
   overdueTodos,
   members,
@@ -21,6 +25,7 @@ export function HomeTodaySection({
   currentUserId,
 }: {
   todaySchedules: Schedule[];
+  naverEvents: NaverEvent[];
   todayTodos: Todo[];
   overdueTodos: Todo[];
   members: { id: string; display_name: string }[];
@@ -29,8 +34,22 @@ export function HomeTodaySection({
   currentUserId: string;
 }) {
   const { showToast } = useToast();
+  const router = useRouter();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [activeSheet, setActiveSheet] = useState<TemplateType | null>(null);
+
+  useEffect(() => {
+    if (pickerOpen || activeSheet) return;
+    const refresh = () => {
+      if (document.visibilityState === "visible") router.refresh();
+    };
+    const timer = window.setInterval(refresh, 60_000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [activeSheet, pickerOpen, router]);
 
   // 서버 컴포넌트(홈 page.tsx)가 최초 렌더에 딱 한 번 내려주는 props를 로컬 상태로 복제해
   // 두고, 등록 낙관적 업데이트는 이 로컬 상태에만 반영한다 — 홈 위젯 전체가 서버 컴포넌트
@@ -141,12 +160,26 @@ export function HomeTodaySection({
         오늘 뭐하지
       </SectionLabel>
       <div className="pl-section-indent">
+        {schedules.length === 0 && todos.length === 0 && overdue.length === 0 && naverEvents.length === 0 && (
+          <p className={`py-1 text-sm ${mirror.secondary}`}>오늘 등록된 일정과 할 일이 없어요.</p>
+        )}
         <TodayEvents
           todaySchedules={schedules}
-          todos={todos}
+          todos={[...todos].sort((a, b) => Number(a.is_done) - Number(b.is_done))}
           overdueTodos={overdue}
           onToggleTodo={handleToggleTodo}
         />
+        {naverEvents.length > 0 && (
+          <div className="mt-2 flex flex-col gap-row border-t border-border-light pt-row">
+            <span className={mirror.secondary}>네이버 캘린더</span>
+            {naverEvents.map((event, index) => (
+              <div key={index} className="flex items-baseline gap-2">
+                <span className={`shrink-0 text-sm tabular-nums ${mirror.secondary}`}>{event.time}</span>
+                <span className={`min-w-0 break-words ${mirror.primary}`}>{event.title}</span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       <AddTemplatePicker open={pickerOpen} onClose={() => setPickerOpen(false)} onSelect={handleSelect} />

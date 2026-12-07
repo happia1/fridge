@@ -8,6 +8,7 @@ export default async function MainLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const diary = process.env.RHYMIA_DIARY === "1";
   const { workspaceId } = await requireWorkspaceContext();
 
   return (
@@ -15,7 +16,7 @@ export default async function MainLayout({
       <TabletHomeRevealProvider>
         <div className="min-h-screen bg-cream pb-[var(--dock-h)]">
           {children}
-          <DockBar />
+          <DockBar diary={diary} diaryUrl={process.env.FRIDGE_DIARY_URL} fridgeUrl={process.env.FRIDGE_HOME_URL} />
         </div>
       </TabletHomeRevealProvider>
     </ShoppingSheetProvider>

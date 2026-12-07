@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconHome, IconToolsKitchen2, IconCalendar, IconLayoutBoard } from "@tabler/icons-react";
+import { IconHome, IconToolsKitchen2, IconCalendar, IconLayoutBoard, IconChecklist, IconNotebook } from "@tabler/icons-react";
 import { mirror } from "@/lib/homeTheme";
-import { useTabletHomeReveal } from "@/components/ui/TabletHomeReveal";
 
 const TABS = [
   { href: "/home", label: "홈", icon: IconHome },
@@ -13,31 +12,38 @@ const TABS = [
   { href: "/board", label: "게시판", icon: IconLayoutBoard },
 ];
 
-/** 태블릿 홈 화면(조망 모드)에서만 독바를 기본적으로 숨기고, 화면 어디든 탭하면 3초간
- * 보였다가 다시 사라진다 — 모바일이나 다른 탭에서는 이전과 동일하게 항상 보인다. 이
- * 터치 반응 타이머는 우상단 설정/알림 진입점(TabletTopBar)과 공유한다(TabletHomeReveal). */
-export function DockBar() {
+const DIARY_TABS = [
+  { href: "/schedule", label: "달력", icon: IconCalendar },
+  { href: "/schedule/tasks", label: "할 일", icon: IconChecklist },
+  { href: "/schedule/diary", label: "다이어리", icon: IconNotebook },
+];
+
+export function DockBar({ diaryUrl, diary = false, fridgeUrl }: {
+  diaryUrl?: string;
+  diary?: boolean;
+  fridgeUrl?: string;
+}) {
   const pathname = usePathname();
-  const visible = useTabletHomeReveal();
+
+  const tabs = diary ? [...DIARY_TABS, ...(fridgeUrl ? [{ href: fridgeUrl, label: "냉장고", icon: IconHome }] : [])] : TABS;
 
   return (
-    <nav
-      className={`fixed inset-x-0 bottom-0 z-40 flex h-[var(--dock-h)] items-center justify-around bg-cream pb-[env(safe-area-inset-bottom)] transition-opacity duration-300 ${
-        visible ? "opacity-100" : "pointer-events-none opacity-0"
-      }`}
+    <nav aria-label={diary ? "느린 달력 탭" : "냉장고 탭"}
+      className="fixed inset-x-0 bottom-0 z-40 flex h-[var(--dock-h)] items-center justify-around border-t border-border-light bg-cream pb-[env(safe-area-inset-bottom)]"
     >
-      {TABS.map(({ href, label, icon: Icon }) => {
-        const active = pathname === href || pathname.startsWith(`${href}/`);
+      {tabs.map(({ href, label, icon: Icon }) => {
+        const active = pathname === href || (!diary && pathname.startsWith(`${href}/`));
         return (
           <Link
+            aria-current={active ? "page" : undefined}
             key={href}
-            href={href}
+            href={!diary && href === "/schedule" && diaryUrl ? `${diaryUrl}/schedule` : href}
             className={`flex flex-col items-center gap-1 ${
-              active ? mirror.primary : mirror.muted
+              active ? mirror.primary : mirror.secondary
             }`}
           >
             <Icon size={22} stroke={1.75} />
-            <span className="text-[13px] font-medium">{label}</span>
+            <span className="text-[13px] font-medium">{!diary && href === "/schedule" && diaryUrl ? "느린 달력" : label}</span>
           </Link>
         );
       })}

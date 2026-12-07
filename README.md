@@ -1,7 +1,4 @@
-# RYHMIA_v2
-리미아 프로젝트 바이브코딩 구현 두번째 - 냉장고
-
-# Fridge
+# 냉장고
 
 > Reducing the questions families repeat every day, making home life run smoother.
 
@@ -102,7 +99,7 @@ Full spec: `PRD_fridge` § 10 ("디자인 가이드").
 ### Installation
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/fridge.git
+git clone https://github.com/happia1/fridge.git
 cd fridge
 npm install
 ```

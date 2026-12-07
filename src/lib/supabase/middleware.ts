@@ -3,6 +3,14 @@ import { NextResponse, type NextRequest } from "next/server";
 import { PERSIST_COOKIE_NAME, persistenceOverride } from "@/lib/supabase/authPersistence";
 
 export async function updateSession(request: NextRequest) {
+  const personalEmail = process.env.FRIDGE_PERSONAL_EMAIL;
+  if (personalEmail && (
+    !process.env.FRIDGE_TAILSCALE_LOGIN ||
+    request.headers.get("tailscale-user-login") !== process.env.FRIDGE_TAILSCALE_LOGIN
+  )) {
+    return new NextResponse("Fridge는 지정된 Tailscale 계정으로 열어 주세요.", { status: 403 });
+  }
+
   let supabaseResponse = NextResponse.next({ request });
 
   // 로그인 액션이 심어둔 마커 — 이 요청의 세션이 "로그인 상태 유지"였는지를 알려준다
@@ -35,9 +43,15 @@ export async function updateSession(request: NextRequest) {
     }
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  let { data: { user } } = await supabase.auth.getUser();
+
+  if (personalEmail && user?.email !== personalEmail) {
+    const password = process.env.FRIDGE_PERSONAL_PASSWORD;
+    if (!password) return new NextResponse("개인 모드를 시작할 수 없습니다.", { status: 503 });
+    const result = await supabase.auth.signInWithPassword({ email: personalEmail, password });
+    if (result.error) return new NextResponse("개인 모드를 시작할 수 없습니다.", { status: 503 });
+    user = result.data.user;
+  }
 
   const isAuthRoute = request.nextUrl.pathname.startsWith("/login");
   const isAuthCallback = request.nextUrl.pathname.startsWith("/auth");
@@ -60,6 +74,10 @@ export async function updateSession(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     return withRefreshedCookies(NextResponse.redirect(url));
+  }
+
+  if (personalEmail && user && isAuthRoute) {
+    return withRefreshedCookies(NextResponse.redirect(new URL(process.env.RHYMIA_DIARY === "1" ? "/schedule" : "/home", process.env.FRIDGE_PUBLIC_URL || request.url)));
   }
 
   if (user && isAuthRoute) {

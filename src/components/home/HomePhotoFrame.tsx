@@ -41,8 +41,10 @@ export function HomePhotoFrame({ photoUrls }: { photoUrls: string[] }) {
     setIndex((prev) => (prev + 1) % photoUrls.length);
   };
 
+  const Frame = photoUrls.length > 1 ? "button" : "div";
   return (
-    <div
+    <Frame
+      aria-label={photoUrls.length > 1 ? "다음 가족 사진" : undefined}
       onClick={handleTap}
       className={`relative flex h-full w-full items-center justify-center bg-[var(--bg-page)] ${
         photoUrls.length > 1 ? "cursor-pointer" : ""
@@ -53,9 +55,8 @@ export function HomePhotoFrame({ photoUrls }: { photoUrls: string[] }) {
         key={current}
         src={current}
         alt=""
-        className="h-[76%] w-[84%] rounded-2xl object-cover"
+        className="h-full w-full object-cover"
         style={{
-          boxShadow: "0 0 56px 42px var(--bg-page)",
           animation: "photo-fade-in 700ms ease",
         }}
       />
@@ -73,6 +74,6 @@ export function HomePhotoFrame({ photoUrls }: { photoUrls: string[] }) {
           ))}
         </div>
       )}
-    </div>
+    </Frame>
   );
 }

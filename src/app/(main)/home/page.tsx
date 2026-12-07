@@ -1,5 +1,6 @@
+import { getNaverEvents } from "@/lib/naverCalendar.server";
 import { requireWorkspaceContext } from "@/lib/workspace";
-import { getWeekDates, toDateStr } from "@/lib/date";
+import { toDateStr } from "@/lib/date";
 import { tagOrderIndex } from "@/lib/mealUtils";
 import {
   getCurrentBlock,
@@ -8,8 +9,8 @@ import {
   DEFAULT_STATUS_EMOJI,
 } from "@/lib/routineUtils";
 import { getCurrentWeather } from "@/lib/weather";
+import { getSchedulesForRange, getTodosForRange } from "@/app/(main)/schedule/actions";
 import { getWorkspaceMembers } from "@/lib/members.server";
-import { getOverdueTodos } from "@/app/(main)/schedule/actions";
 import { listHomePhotos } from "@/lib/homePhotos.server";
 import { mirror } from "@/lib/homeTheme";
 import { resolveHomeLayout } from "@/lib/homeLayout";
@@ -24,51 +25,30 @@ import { HomeTabletHome } from "@/components/home/HomeTabletHome";
 import { DeviceLayoutSwitch } from "@/components/ui/DeviceLayoutSwitch";
 import { TabPageFrame } from "@/components/ui/TabPageFrame";
 import { ScrollRegion } from "@/components/ui/ScrollRegion";
-import type { NoticeComment, RoutineBlock, Todo } from "@/types";
+import type { NoticeComment, RoutineBlock } from "@/types";
 
 export default async function HomePage() {
   const { supabase, user, workspaceId } = await requireWorkspaceContext();
 
   const today = new Date();
   const todayStr = toDateStr(today);
-  const weekDates = getWeekDates(today);
-  const weekStart = weekDates[0];
-  const weekEnd = weekDates[6];
-
   const [
     members,
     weather,
-    { data: schedules },
-    { data: todayTodoRows },
-    overdueTodos,
+    schedules,
+    todayTodos,
     { data: meals },
     { data: shoppingItems },
     { data: stickers },
     { data: pinnedMemoRows },
     { data: myUserRow },
     homePhotos,
+    naverEvents,
   ] = await Promise.all([
     getWorkspaceMembers(workspaceId),
     getCurrentWeather(),
-    supabase
-      .from("schedule")
-      .select("*")
-      .eq("workspace_id", workspaceId)
-      .gte("date_start", weekStart)
-      .lte("date_start", weekEnd)
-      .or(`is_shared.eq.true,author_id.eq.${user.id}`)
-      .order("date_start", { ascending: true }),
-    // "오늘 뭐하지"에 일정과 함께 나오는 오늘 마감 미완료 할 일 — 완료된 건 굳이 홈까지 안 보여줌
-    supabase
-      .from("todo")
-      .select("*")
-      .eq("workspace_id", workspaceId)
-      .eq("due_date", todayStr)
-      .eq("is_done", false)
-      .order("created_at", { ascending: true }),
-    // 마감이 지났는데 아직 완료 안 한 할 일("지난 할 일") — 일정 탭 선택일 패널과 같은 순서로
-    // 일정 → 오늘 할 일 다음에 이어서 보여준다.
-    getOverdueTodos(workspaceId, todayStr),
+    getSchedulesForRange(workspaceId, todayStr, todayStr),
+    getTodosForRange(workspaceId, todayStr, todayStr),
     // 홈은 "오늘 등록된 것만" 보여주는 상태판 — 등록된 게 없으면 다른 날짜로 대체하지 않고 비워둔다
     supabase
       .from("meal")
@@ -103,6 +83,7 @@ export default async function HomePage() {
     // 태블릿 홈 중앙 포토 프레임용 — 모바일 레이아웃은 안 쓰지만, list() 자체가 가벼운
     // Storage 호출이라 뷰 종류를 가리지 않고 그냥 함께 조회한다(분기 복잡도 줄이기).
     listHomePhotos(workspaceId),
+    getNaverEvents(),
   ]);
 
   const homeSectionOrder = resolveHomeLayout(myUserRow?.home_layout);
@@ -163,7 +144,7 @@ export default async function HomePage() {
     .map((m) => ({ ...m, participants: toParticipants(m) }));
 
   // 오늘 뭐하지?
-  const todaySchedules = (schedules ?? []).filter((s) => s.date_start === todayStr);
+  const todaySchedules = schedules.filter((schedule) => schedule.is_shared || schedule.author_id === user.id);
 
   // 지금 우리 가족은
   const routineByMember: Record<string, RoutineBlock[]> = {};
@@ -228,8 +209,9 @@ export default async function HomePage() {
   const scheduleTodaySection = (
     <HomeTodaySection
       todaySchedules={todaySchedules}
-      todayTodos={(todayTodoRows ?? []) as Todo[]}
-      overdueTodos={overdueTodos}
+      naverEvents={naverEvents}
+      todayTodos={todayTodos}
+      overdueTodos={[]}
       members={memberOptions}
       workspaceId={workspaceId}
       defaultDate={todayStr}
@@ -287,6 +269,9 @@ export default async function HomePage() {
               commentsByNotice={pinnedMemoComments}
               mealTodaySection={mealTodaySection}
               scheduleTodaySection={scheduleTodaySection}
+              diaryUrl={process.env.FRIDGE_DIARY_URL}
+              ledgerUrl={process.env.FRIDGE_LEDGER_URL}
+              shoppingSection={shoppingSection}
               photoUrls={homePhotos.map((p) => p.url)}
             />
           </div>

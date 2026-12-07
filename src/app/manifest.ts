@@ -5,9 +5,27 @@ import type { MetadataRoute } from "next";
 // 로고가 나오기 전까지의 임시 냉장고 글리프(public/icons, make_icons.js로 생성)이며,
 // 정식 로고 교체는 P2.
 export default function manifest(): MetadataRoute.Manifest {
+  if (process.env.RHYMIA_DIARY === "1") {
+    return {
+      id: "/schedule",
+      name: "느린 달력",
+      short_name: "느린 달력",
+      description: "일정과 할 일을 기록하는 개인 앱",
+      start_url: "/schedule",
+      display: "standalone",
+      orientation: "any",
+      background_color: "#141417",
+      theme_color: "#141417",
+      icons: [
+        { src: "/icons/diary-192.png", sizes: "192x192", type: "image/png" },
+        { src: "/icons/diary-512.png", sizes: "512x512", type: "image/png" },
+      ],
+    };
+  }
+
   return {
-    name: "Fridge",
-    short_name: "Fridge",
+    name: "냉장고",
+    short_name: "냉장고",
     description: "5초 안에 오늘 우리 집의 상태를 이해할 수 있는 가족 홈 대시보드",
     start_url: "/",
     display: "standalone",

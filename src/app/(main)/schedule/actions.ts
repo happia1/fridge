@@ -406,23 +406,6 @@ export async function getTodosForRange(
   return (data ?? []) as Todo[];
 }
 
-/** 오늘 날짜 패널에서만 쓰는 "지난 할 일" 이월 목록 — 마감일이 지났는데 아직 완료 안 한
- * 할 일. 무한정 쌓이는 걸 막기 위해 50건으로 방어적으로 제한(스펙엔 없지만 안전장치). */
-export async function getOverdueTodos(workspaceId: string, todayStr: string): Promise<Todo[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("todo")
-    .select("*")
-    .eq("workspace_id", workspaceId)
-    .eq("is_done", false)
-    .lt("due_date", todayStr)
-    .order("due_date", { ascending: true })
-    .limit(50);
-
-  if (error) throw new Error(error.message);
-  return (data ?? []) as Todo[];
-}
-
 /** 할 일 완료 토글 — RLS(workspace_access)가 워크스페이스 멤버 전체를 허용해서(장보기 항목
  * 체크와 동일한 성격) 작성자 제한을 두지 않는다. 호출부(MonthView/TodayEvents)가 먼저
  * 낙관적으로 UI를 바꾼 뒤 이 액션을 호출한다. */

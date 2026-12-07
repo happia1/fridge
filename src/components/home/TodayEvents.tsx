@@ -105,13 +105,14 @@ export function TodayEvents({
               {visibleTodoEntries.map(({ todo, isOverdue }) => (
                 <button
                   key={todo.id}
+                  aria-pressed={todo.is_done}
                   onClick={() => onToggleTodo(todo, isOverdue)}
                   className="flex items-center gap-2 text-left"
                 >
                   <EventMarker type="check" done={todo.is_done} />
                   <span
                     className={`min-w-0 flex-1 truncate text-[16px] ${
-                      todo.is_done ? `line-through ${mirror.muted}` : mirror.primary
+                      todo.is_done ? `line-through ${mirror.secondary}` : mirror.primary
                     }`}
                   >
                     {todo.title}

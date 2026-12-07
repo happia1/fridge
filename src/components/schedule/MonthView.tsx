@@ -4,15 +4,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
-import { getKeywordColor } from "@/lib/scheduleKeywords";
+import { getKeywordColor, KEYWORD_GROUPS } from "@/lib/scheduleKeywords";
 import { formatYearMonth, addMonths } from "@/lib/date";
 import { useSwipeCalendarNav, swipeCalendarNavStyle } from "@/components/schedule/useSwipeCalendarNav";
 import {
   MonthCalendarGrid,
-  MAX_BAND_ROWS,
   dowOf,
   type BandEntry,
-  type LabelOccurrence,
 } from "@/components/schedule/MonthCalendarGrid";
 import { addDaysToDateStr, type ExpandedSchedule } from "@/lib/recurrence";
 import { type MemberInfo } from "@/lib/scheduleTargets";
@@ -141,19 +139,8 @@ export function MonthView({
   // repeat(N, 1fr)로 줘서 브라우저가 알아서 남는 높이를 균등 분배하게 한다.
   const weekRows = Math.ceil(cells.length / 7);
 
-  // 기간 일정(date_start !== date_end, 반복 일정의 가상 인스턴스 포함)의 레인(층) 배정.
-  // 규칙(요구사항 4):
-  //  1) 서로 겹치는(체인으로 연결된) 기간들을 그룹으로 묶는다 — 시작일 순 스윕으로 병합.
-  //  2) 그룹 안에서 기간이 긴 순(동률이면 시작일 빠른 순)으로 정렬해, 긴 것부터 레인 0(맨
-  //     아래)부터 그리디 배정 — 이미 그 레인에 있는 것과 날짜가 겹치면 다음 레인으로.
-  //  3) 레인은 해당 기간의 전체 표시 구간(월 범위로 클램프된) 단위로 "한 번에" 배정되고
-  //     그 값 그대로 쓰이므로, 주가 바뀌어도(그리드 행이 바뀌어도) 재배정되지 않는다 —
-  //     이전엔 이걸 "이번 주 안에서만" 매번 다시 계산해 같은 일정이 주마다 층을 옮기는
-  //     문제가 있었음.
-  //  4) MAX_BAND_ROWS를 넘는 항목은 라인 자리가 없다(overflow) — 그래도 이름은 잃지 않고
-  //     라벨 텍스트(occurrence)에는 계속 포함된다.
-  // 라벨 표기 시점(요구사항 6): 기간 시작일 + 그 기간이 이어지는 각 주의 첫 셀(월요일).
-  const { bandsByDate, labelsByDate } = useMemo(() => {
+  // Assign each period one lane for its whole visible date range, longest periods first.
+  const bandsByDate = useMemo(() => {
     const candidates = schedules
       .filter(isPeriodSchedule)
       .map((s) => {
@@ -183,50 +170,40 @@ export function MonthView({
     if (current.length) groups.push(current);
 
     const byDate: Record<string, BandEntry[]> = {};
-    const occByDate: Record<string, LabelOccurrence[]> = {};
-
-    const pushOccurrences = (cand: Cand, color: string) => {
-      for (let d = cand.start; d <= cand.end; d = addDaysToDateStr(d, 1)) {
-        if (d !== cand.start && !isMonday(d)) continue; // 시작일 또는 각 주의 첫 셀에서만
-        const weekEnd = endOfGridWeek(d);
-        const labelEnd = cand.end < weekEnd ? cand.end : weekEnd;
-        const spanCells = daysBetween(d, labelEnd) + 1;
-        (occByDate[d] ??= []).push({ title: cand.schedule.title, color, spanCells });
-      }
-    };
-
     for (const group of groups) {
       const ordered = [...group].sort(
         (a, b) => b.duration - a.duration || (a.start < b.start ? -1 : a.start > b.start ? 1 : 0)
       );
 
-      const laneRanges: { start: string; end: string }[][] = [];
+      const laneRanges: { start: string; end: string; color: string }[][] = [];
 
       for (const cand of ordered) {
+        const overlaps = (r: { start: string; end: string }) => cand.start <= r.end && r.start <= cand.end;
         let lane = 0;
-        while (laneRanges[lane]?.some((r) => cand.start <= r.end && r.start <= cand.end)) {
-          lane++;
-        }
-        (laneRanges[lane] ??= []).push({ start: cand.start, end: cand.end });
+        while (laneRanges[lane]?.some(overlaps)) lane++;
 
-        const color = getKeywordColor(cand.schedule.keyword_main);
-        pushOccurrences(cand, color);
-
-        if (lane >= MAX_BAND_ROWS) continue; // 라인 자리는 없음 — 이름은 이미 라벨에 반영됨
+        const baseColor = getKeywordColor(cand.schedule.keyword_main);
+        const used = new Set(laneRanges.flat().filter(overlaps).map((range) => range.color));
+        const color = [baseColor, ...KEYWORD_GROUPS.map((keyword) => keyword.color)]
+          .find((candidate) => !used.has(candidate)) ?? baseColor;
+        (laneRanges[lane] ??= []).push({ start: cand.start, end: cand.end, color });
 
         for (let d = cand.start; d <= cand.end; d = addDaysToDateStr(d, 1)) {
+          const weekEnd = endOfGridWeek(d);
+          const labelEnd = cand.end < weekEnd ? cand.end : weekEnd;
           (byDate[d] ??= []).push({
             color,
             lane,
-            isStart: d === cand.start,
-            isEnd: d === cand.end,
+            isStart: d === cand.start || isMonday(d),
+            isEnd: d === cand.end || d === weekEnd,
             title: cand.schedule.title,
+            labelCells: d === cand.start || isMonday(d) ? daysBetween(d, labelEnd) + 1 : 0,
           });
         }
       }
     }
 
-    return { bandsByDate: byDate, labelsByDate: occByDate };
+    return byDate;
   }, [schedules, monthStart, monthEnd]);
 
   // 도트는 하루짜리(기간이 아닌) 일정만 — 기간 일정은 전부 밴드 쪽(라인이든 overflow든)에서만
@@ -245,15 +222,19 @@ export function MonthView({
     [schedules, selectedDate]
   );
   const isSelectedToday = selectedDate === todayStr;
-  const selectedTodos = useMemo(
-    () => sortTodos(todos.filter((t) => t.due_date === selectedDate)),
-    [todos, selectedDate]
-  );
+  const todosByDate = useMemo(() => {
+    const map: Record<string, Todo[]> = {};
+    for (const todo of sortTodos(todos)) {
+      if (todo.due_date) (map[todo.due_date] ??= []).push(todo);
+    }
+    return map;
+  }, [todos]);
+  const selectedTodos = todosByDate[selectedDate];
   const overdueSorted = useMemo(() => sortTodos(overdue), [overdue]);
   // 지난(마감 지난) 할 일은 별도 섹션 없이 오늘 체크리스트에 그냥 섞어 보여준다 —
   // 오늘이 아닌 다른 날짜를 보고 있을 땐 그 날짜 자신의 할 일만.
   const checklistItems = useMemo(
-    () => (isSelectedToday ? sortTodos([...selectedTodos, ...overdueSorted]) : selectedTodos),
+    () => (isSelectedToday ? sortTodos([...(selectedTodos ?? []), ...overdueSorted]) : (selectedTodos ?? [])),
     [selectedTodos, overdueSorted, isSelectedToday]
   );
   // "작년 이맘때" — 지난달 전체 하이라이트(highlights, 달 단위로 조회) 중 선택일과
@@ -385,8 +366,8 @@ export function MonthView({
               todayStr={todayStr}
               highlightedDate={sheetOpen ? selectedDate : null}
               dotsByDate={dotsByDate}
+              todosByDate={todosByDate}
               bandsByDate={bandsByDate}
-              labelsByDate={labelsByDate}
               compressed={sheetOpen}
               onContainerClick={handleCalendarAreaTap}
               onSelectDate={(date) => {
@@ -403,13 +384,13 @@ export function MonthView({
       </div>
       )}
 
-      {/* 태블릿(가로/세로): 좌 미니 달력(도트만, 밴드/라벨 없음) + 우 고정 상세 패널 — 날짜를
+      {/* 태블릿(가로/세로): 좌 월간 달력 + 우 고정 상세 패널 — 날짜를
           선택해도 시트가 슬라이드하지 않고 우측 패널 내용만 바뀐다. DaySheetContent를
           모바일 DaySheet와 그대로 공유(마커·+·수정 문법 동일), 활동 제안은 여기서만
           "한 줄"로 노출(showActivitySuggestion). */}
       {layout !== "mobile" && (
       <div className="flex min-h-0 flex-1 gap-8">
-        <div className="flex w-[42%] flex-col">
+        <div className="flex w-[52%] flex-col">
           {/* 월 표기를 이 칼럼 중앙 상단에 둔다(상단 공용 바는 태블릿에서 중복 표시 안 함) */}
           <div className="mb-2 flex shrink-0 items-center justify-center gap-4">
             <Link href={`/schedule?view=month&date=${addMonths(anchorDate, -1)}`} aria-label="이전 달">
@@ -433,8 +414,8 @@ export function MonthView({
               todayStr={todayStr}
               highlightedDate={selectedDate}
               dotsByDate={dotsByDate}
+              todosByDate={todosByDate}
               bandsByDate={bandsByDate}
-              labelsByDate={labelsByDate}
               onSelectDate={(date) => {
                 setSelectedDate(date);
                 setHasManualSelection(true);

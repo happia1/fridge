@@ -11,8 +11,7 @@ import { mirror } from "@/lib/homeTheme";
 import { NoticeDetailSheet } from "@/components/board/NoticeDetailSheet";
 import { PinnedNoticeBanner } from "@/components/home/PinnedNoticeBanner";
 import { HomePhotoFrame } from "@/components/home/HomePhotoFrame";
-import { TabletTopBar } from "@/components/home/TabletTopBar";
-import { useDeviceLayout } from "@/lib/useDeviceLayout";
+import { AppShortcuts } from "@/components/home/AppShortcuts";
 import type { FamilyMemberStatus } from "@/components/home/HomeHeader";
 import type { WorkspaceMemberInfo } from "@/lib/members";
 import type { Notice, NoticeComment } from "@/types";
@@ -60,8 +59,8 @@ function TabletClock({ nowIso }: { nowIso: string }) {
   const lunar = solarToLunar(now);
 
   return (
-    <div className="flex flex-col items-end gap-2">
-      <p className="text-right leading-none">
+    <div className="flex flex-col items-start gap-2">
+      <p className="leading-none">
         <span className={`mr-1.5 text-[17px] font-normal ${mirror.secondary}`}>{period}</span>
         {/* 특대(시계) — 1.1배만 */}
         <span className={`text-[59px] font-light tracking-tight ${mirror.primary}`}>
@@ -91,7 +90,7 @@ function TabletFamilyList({ familyStatus }: { familyStatus: FamilyMemberStatus[]
             size={AVATAR_SIZE.mirror}
           />
           <span className={`w-12 shrink-0 truncate text-[14px] ${mirror.primary}`}>{m.display_name}</span>
-          <span className={`truncate text-[14px] ${mirror.muted}`}>{m.statusText}</span>
+          <span className={`truncate text-[14px] ${mirror.secondary}`}>{m.statusText}</span>
         </Link>
       ))}
     </div>
@@ -117,12 +116,6 @@ function TabletLatestNote({
   );
 }
 
-/** 태블릿(가로/세로) 전용 홈 레이아웃 — 가로/세로 두 배치 모두 이 컴포넌트가 담당하고
- * useDeviceLayout()으로 실제 화면 방향에 맞는 쪽만 렌더한다(홈/식탁/일정/게시판이 전부
- * 공유하는 그 훅 — 여기서만 랜드스케이프/포트레이트를 더 세분화해서 쓴다). 위계는
- * "특대는 시계·온도 둘뿐" — 나머지(가족상태/쪽지/공지/오늘 뭐하지/오늘 뭐먹지)는 전부
- * 기존 모바일 위젯이 쓰는 것과 같은 데이터/컴포넌트를 재사용한다("오늘 뭐하지"/"오늘 뭐먹지"는
- * 아예 같은 ReactNode를 그대로 전달받아 배치만 바꾼다). */
 export function HomeTabletHome({
   familyStatus,
   weather,
@@ -136,6 +129,9 @@ export function HomeTabletHome({
   mealTodaySection,
   scheduleTodaySection,
   photoUrls,
+  shoppingSection,
+  diaryUrl,
+  ledgerUrl,
 }: {
   familyStatus: FamilyMemberStatus[];
   weather: WeatherData | null;
@@ -150,8 +146,10 @@ export function HomeTabletHome({
   mealTodaySection: React.ReactNode;
   scheduleTodaySection: React.ReactNode;
   photoUrls: string[];
+  shoppingSection: React.ReactNode;
+  diaryUrl?: string;
+  ledgerUrl?: string;
 }) {
-  const { layout } = useDeviceLayout();
   const [openMemo, setOpenMemo] = useState<Notice | null>(null);
 
   const latestNote = stickers[0] ?? null;
@@ -167,57 +165,34 @@ export function HomeTabletHome({
     </>
   );
 
-  const rightColumn = (
-    <>
-      {scheduleTodaySection}
-      {mealTodaySection}
-    </>
-  );
-
   return (
-    // pt-10: 우상단 TabletTopBar(설정/알림)는 absolute라 이 패딩과 무관하게 컨테이너 맨
-    // 위에 그대로 붙어 있고, 이 패딩은 일반 흐름 콘텐츠(날씨·시계 행)만 그만큼 아래로
-    // 밀어낸다 — 그래서 독바와 함께 탑바가 뜰 때 시계 위에 반쯤 겹치던 문제가 없어진다.
-    <div className="relative h-full pt-10">
-      <TabletTopBar />
-
-      {layout === "tablet-landscape" && (
-        <div className="grid h-full grid-cols-mirror items-stretch gap-8">
-          <div className="flex min-h-0 flex-col overflow-y-auto">
-            <div className="mb-5 shrink-0">
-              <TabletWeather weather={weather} />
-            </div>
-            {leftColumn}
-          </div>
-          <div className="min-h-0">
-            <HomePhotoFrame photoUrls={photoUrls} />
-          </div>
-          <div className="flex min-h-0 flex-col overflow-y-auto">
-            <div className="mb-5 shrink-0">
-              <TabletClock nowIso={nowIso} />
-            </div>
-            {rightColumn}
-          </div>
+    <div className="h-full overflow-y-auto">
+      <div className="mx-auto flex max-w-5xl flex-col gap-5 px-2 pb-5 sm:px-4 [&_[data-section-label]]:text-sm [&_[data-section-label]]:text-ink">
+        <header className="flex items-start justify-between gap-4">
+          <TabletClock nowIso={nowIso} />
+          <TabletWeather weather={weather} />
+        </header>
+        <AppShortcuts diaryUrl={diaryUrl} ledgerUrl={ledgerUrl} />
+        <div className={`grid grid-cols-2 gap-4 border-y py-4 sm:gap-8 ${mirror.hairline}`}>
+          <div className="min-w-0">{mealTodaySection}</div>
+          <div className="min-w-0">{scheduleTodaySection}</div>
         </div>
-      )}
-
-      {layout === "tablet-portrait" && (
-        <div className="flex h-full flex-col">
-          <div className="flex shrink-0 items-start justify-between">
-            <TabletWeather weather={weather} />
-            <TabletClock nowIso={nowIso} />
+        <div className="grid grid-cols-2 items-start gap-4 sm:gap-8">
+          <div className="min-w-0">
+            {photoUrls.length ? (
+              <div className="h-36 overflow-hidden rounded-xl sm:h-44">
+                <HomePhotoFrame photoUrls={photoUrls} />
+              </div>
+            ) : (
+              <Link href="/settings" className={`inline-flex min-h-11 items-center text-sm ${mirror.secondary}`}>
+                가족 사진 추가
+              </Link>
+            )}
           </div>
-          <div className="my-4 min-h-0 flex-1">
-            <HomePhotoFrame photoUrls={photoUrls} />
-          </div>
-          <div className="flex shrink-0 gap-6 overflow-y-auto">
-            <div className="flex flex-1 flex-col">{leftColumn}</div>
-            <div className={`w-px shrink-0 ${mirror.hairlineBg}`} />
-            <div className="flex flex-1 flex-col">{rightColumn}</div>
-          </div>
+          <div className="flex min-w-0 flex-col gap-2">{leftColumn}</div>
         </div>
-      )}
-
+        <div className={`border-t pt-4 ${mirror.hairline}`}>{shoppingSection}</div>
+      </div>
       <NoticeDetailSheet
         notice={openMemo}
         onClose={() => setOpenMemo(null)}

@@ -4,11 +4,9 @@ import { useRef, useState } from "react";
 import { IconCamera, IconPhoto, IconX } from "@tabler/icons-react";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { useToast } from "@/components/ui/Toast";
-import { createClient } from "@/lib/supabase/client";
+import { uploadHomePhoto, deleteHomePhoto } from "@/app/(main)/home/actions";
 import { ImageCropSheet, type CropRatioOption } from "@/components/ui/ImageCropSheet";
 import { MAX_HOME_PHOTOS, type HomePhoto } from "@/lib/homePhotos";
-
-const BUCKET = "home-photos";
 
 const HOME_PHOTO_RATIOS: CropRatioOption[] = [
   { label: "1:1", value: 1 },
@@ -16,17 +14,7 @@ const HOME_PHOTO_RATIOS: CropRatioOption[] = [
   { label: "16:9", value: 16 / 9 },
 ];
 
-/** 태블릿 홈 중앙 포토 프레임에 쓸 사진 관리 — 별도 DB 테이블 없이 Storage 버킷에 직접
- * 업로드/삭제한다(목록은 listHomePhotos가 버킷을 그대로 나열). 카메라/앨범 선택 후
- * ImageCropSheet(자유 비율 — 1:1/4:3/16:9 중 선택)에서 잘라낸 결과를 그대로 올린다.
- * 크롭 캔버스 출력 자체가 리사이즈+재인코딩이라 별도 compressImage 호출은 필요 없다. */
-export function HomePhotoManager({
-  workspaceId,
-  initialPhotos,
-}: {
-  workspaceId: string;
-  initialPhotos: HomePhoto[];
-}) {
+export function HomePhotoManager({ initialPhotos }: { initialPhotos: HomePhoto[] }) {
   const { showToast } = useToast();
   const [photos, setPhotos] = useState(initialPhotos);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -56,22 +44,14 @@ export function HomePhotoManager({
     setCropFile(null);
     setIsUploading(true);
     try {
-      const name = `${Date.now()}.jpg`;
-      const path = `${workspaceId}/${name}`;
-
-      const supabase = createClient();
-      const { error } = await supabase.storage
-        .from(BUCKET)
-        .upload(path, blob, { contentType: "image/jpeg" });
-
-      if (error) {
-        console.error("[HomePhotoManager] upload failed:", error);
+      const data = new FormData();
+      data.set("photo", blob);
+      const photo = await uploadHomePhoto(data);
+      if (!photo) {
         showToast("사진 업로드에 실패했어요.");
         return;
       }
-
-      const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
-      setPhotos((prev) => [{ name, url: data.publicUrl }, ...prev]);
+      setPhotos((prev) => [photo, ...prev]);
     } catch (err) {
       console.error("[HomePhotoManager] processing failed:", err);
       showToast("이미지 처리에 실패했어요.");
@@ -81,11 +61,7 @@ export function HomePhotoManager({
   };
 
   const handleDelete = async (photo: HomePhoto) => {
-    const supabase = createClient();
-    const { error } = await supabase.storage.from(BUCKET).remove([`${workspaceId}/${photo.name}`]);
-
-    if (error) {
-      console.error("[HomePhotoManager] delete failed:", error);
+    if (!(await deleteHomePhoto(photo.name))) {
       showToast("삭제에 실패했어요.");
       return;
     }
@@ -95,7 +71,7 @@ export function HomePhotoManager({
   return (
     <div className="flex flex-col gap-3">
       <p className="text-[14px] text-stone">
-        태블릿 홈 화면 중앙에 무작위 순서로 돌아가며 나와요 ({photos.length}/{MAX_HOME_PHOTOS})
+        태블릿 홈에서 무작위 순서로 돌아가며 나와요 ({photos.length}/{MAX_HOME_PHOTOS})
       </p>
       <div className="grid grid-cols-4 gap-2">
         {photos.map((photo) => (

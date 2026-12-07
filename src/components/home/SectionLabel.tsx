@@ -19,7 +19,7 @@ export function SectionLabel({
 }) {
   return (
     <div className="flex items-center justify-between">
-      <div className={`flex items-center gap-1.5 ${mirror.label}`}>
+      <div data-section-label className={`flex items-center gap-1.5 ${mirror.label}`}>
         {icon}
         <span>{children}</span>
       </div>

@@ -10,7 +10,7 @@ import { AddEventEntry } from "@/components/schedule/AddEventEntry";
 import { AgentLauncher } from "@/components/agent/AgentLauncher";
 import { TabPageFrame } from "@/components/ui/TabPageFrame";
 import { ScrollRegion } from "@/components/ui/ScrollRegion";
-import { getSchedulesForRange, getTodosForRange, getOverdueTodos } from "@/app/(main)/schedule/actions";
+import { getSchedulesForRange, getTodosForRange } from "@/app/(main)/schedule/actions";
 import type { Schedule, Routine, Todo } from "@/types";
 
 type ViewMode = "day" | "month" | "week" | "year";
@@ -50,7 +50,6 @@ export default async function SchedulePage({
       : "month";
   const anchor = new Date(params.date ?? toDateStr(new Date()));
   const anchorStr = toDateStr(anchor);
-  const todayStr = toDateStr(new Date());
 
   // 월간/주간/연간 뷰 전부 반복 일정(기념일·생신 등) 가상 인스턴스까지 합쳐서 조회한다
   // (getSchedulesForRange, schedule/actions.ts) — 주간 뷰만 date_start 단순 범위 쿼리를
@@ -69,13 +68,12 @@ export default async function SchedulePage({
   // 주간 뷰도 예전엔 단순 date_start 범위 쿼리를 따로 써서 이번 주 시작 전부터 걸쳐있는
   // 기간일정·반복일정 가상 인스턴스가 누락되는 버그가 있었음 — 월간/연간과 동일하게
   // getSchedulesForRange로 통일해 겹침 범위를 정확히 계산하도록 고침.
-  const [members, scheduleRows, monthTodos, overdueTodos] = await Promise.all([
+  const [members, scheduleRows, monthTodos] = await Promise.all([
     getWorkspaceMembers(workspaceId),
     view === "day" ? Promise.resolve<Schedule[]>([]) : getSchedulesForRange(workspaceId, range.start, range.end),
     view === "month" || view === "week"
       ? getTodosForRange(workspaceId, range.start, range.end)
       : Promise.resolve<Todo[]>([]),
-    view === "month" || view === "week" ? getOverdueTodos(workspaceId, todayStr) : Promise.resolve<Todo[]>([]),
   ]);
 
   const myMember = members.find((m) => m.user_id === user.id);
@@ -161,7 +159,7 @@ export default async function SchedulePage({
               workspaceId={workspaceId}
               highlightId={params.highlight}
               monthTodos={monthTodos}
-              overdueTodos={overdueTodos}
+              overdueTodos={[]}
               members={members}
               target={params.target ?? "all"}
             />
@@ -173,7 +171,7 @@ export default async function SchedulePage({
               membersById={membersById}
               workspaceId={workspaceId}
               weekTodos={monthTodos}
-              overdueTodos={overdueTodos}
+              overdueTodos={[]}
               members={members}
               target={params.target ?? "all"}
             />

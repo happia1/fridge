@@ -1,5 +1,21 @@
 /** @type {import('next').NextConfig} */
+const diary = process.env.RHYMIA_DIARY === "1";
+const diaryUrl = process.env.FRIDGE_DIARY_URL;
+
 const nextConfig = {
+  ...(diary ? { distDir: ".next-diary" } : {}),
+  async redirects() {
+    if (diary) {
+      return ["/home", "/food/:path*", "/board", "/settings", "/notifications"].map((source) => ({
+        source, destination: "/schedule", permanent: false,
+      }));
+    }
+    return diaryUrl ? [{
+      source: "/schedule/:path*",
+      destination: `${diaryUrl}/schedule/:path*`,
+      permanent: false,
+    }] : [];
+  },
   webpack: (config, { dev }) => {
     // E: 드라이브가 FAT32라 webpack의 심볼릭 링크 확인(readlink)이
     // 일반 파일에서도 EISDIR을 반환해 빌드가 깨지는 문제 회피

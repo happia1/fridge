@@ -62,7 +62,7 @@ export default async function SettingsPage() {
 
       <section className="flex flex-col gap-3">
         <span className="text-[14px] font-medium text-stone">우리가족 앨범</span>
-        <HomePhotoManager workspaceId={workspaceId} initialPhotos={homePhotos} />
+        <HomePhotoManager initialPhotos={homePhotos} />
       </section>
 
       <section className="flex flex-col gap-3">
@@ -111,14 +111,16 @@ export default async function SettingsPage() {
         </div>
       </section>
 
-      <form action={signOut}>
-        <button
-          type="submit"
-          className="flex h-11 w-full items-center justify-center rounded-2xl bg-surface text-[18px] font-medium text-terra"
-        >
-          로그아웃
-        </button>
-      </form>
+      {!process.env.FRIDGE_PERSONAL_EMAIL && (
+        <form action={signOut}>
+          <button
+            type="submit"
+            className="flex h-11 w-full items-center justify-center rounded-2xl bg-surface text-[18px] font-medium text-terra"
+          >
+            로그아웃
+          </button>
+        </form>
+      )}
     </div>
   );
 }
