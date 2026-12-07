@@ -10,7 +10,7 @@ import type { NormalizedRecipe } from "@/lib/foodSafetyRecipe";
 
 const PAGE_SIZE = 12;
 
-const filters = [
+const searchableFilters = [
   { key: "course", label: "코스", values: (r: NormalizedRecipe) => r.notion?.courses ?? [] },
   { key: "tag", label: "태그", values: (r: NormalizedRecipe) => r.korean?.tags ?? r.notion?.tags ?? [] },
   { key: "cuisine", label: "요리 스타일", values: (r: NormalizedRecipe) => r.korean ? ["한식"] : r.notion?.cuisines ?? [] },
@@ -19,6 +19,9 @@ const filters = [
   { key: "total", label: "총 소요시간", values: (r: NormalizedRecipe) => r.notion?.totalMinutes != null ? [String(r.notion.totalMinutes)] : [], time: true },
   { key: "favorite", label: "즐겨찾기", values: (r: NormalizedRecipe) => r.notion?.favorite ? ["즐겨찾기"] : [] },
 ] as const;
+
+const hiddenFilters = ["credit", "course", "favorite", "prep"];
+const filters = searchableFilters.filter(({ key }) => !hiddenFilters.includes(key));
 
 export function SavedRecipePicker({ selectedDate, inline = false }: { selectedDate: string; inline?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -46,7 +49,7 @@ export function SavedRecipePicker({ selectedDate, inline = false }: { selectedDa
   const results = recipes?.filter((recipe) =>
     filters.every(({ key, values: options }) => !values[key] || options(recipe).includes(values[key]!)) &&
     [recipe.name, ...recipe.ingredients, ...(recipe.notion?.linkedIngredients ?? []),
-      ...filters.flatMap(({ values: options }) => options(recipe))]
+      ...searchableFilters.flatMap(({ values: options }) => options(recipe))]
       .some((value) => value.toLowerCase().includes(term))
   );
 
