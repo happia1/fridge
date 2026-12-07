@@ -47,6 +47,8 @@ export interface NormalizedRecipe {
     prepMinutes?: number | null;
     totalMinutes?: number | null;
     favorite?: boolean;
+    measuredIngredients?: string[];
+    originalSteps?: string[];
   };
   korean?: {
     tags: string[];

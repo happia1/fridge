@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { IconToolsKitchen2, IconLoader2 } from "@tabler/icons-react";
+import { IconLoader2 } from "@tabler/icons-react";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { useToast } from "@/components/ui/Toast";
 import { copyRecipeImageToStorage } from "@/app/(main)/food/actions";
@@ -83,14 +83,13 @@ export function RecipeDetailSheet({
     <BottomSheet open={open && !!recipe} onClose={onClose} tall>
       {recipe && (
         <div className="flex flex-col gap-4">
-          <div className="flex h-48 w-full items-center justify-center overflow-hidden rounded-xl bg-cream">
-            {recipe.image ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={recipe.image} alt={recipe.name} className="h-full w-full object-cover" />
-            ) : (
-              <IconToolsKitchen2 size={32} className="text-[var(--text-muted)]" />
-            )}
-          </div>
+          {recipe.image && (
+            <a href={recipe.image} target="_blank" rel="noreferrer" aria-label={`${recipe.name} 대표 사진 크게 보기`}
+              className="flex h-60 w-full items-center justify-center overflow-hidden rounded-xl bg-cream sm:h-80">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={recipe.image} alt={recipe.name} className="h-full w-full object-contain" />
+            </a>
+          )}
 
           <div className="flex flex-col gap-1">
             <span className="text-[19px] font-medium text-ink">{recipe.name}</span>
@@ -160,6 +159,22 @@ export function RecipeDetailSheet({
             </dl>
           )}
 
+          {!!recipe.notion?.photos?.length && (
+            <section className="flex min-w-0 flex-col gap-2">
+              <h3 className="text-sm font-semibold text-ink">레시피 사진</h3>
+              <div className="flex gap-2 overflow-x-auto pb-1">
+                {recipe.notion.photos.map((photo, index) => (
+                  <a key={photo} href={photo} target="_blank" rel="noreferrer"
+                    aria-label={`레시피 사진 ${index + 1} 크게 보기`}
+                    className="block h-24 w-32 shrink-0 overflow-hidden rounded-lg bg-cream">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={photo} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
+
           {recipe.ingredients.length > 0 && (
             <div className="flex flex-col gap-1.5">
               <span className="text-[14px] font-medium text-stone">재료</span>
@@ -176,29 +191,44 @@ export function RecipeDetailSheet({
             </div>
           )}
 
+          {!!recipe.notion?.measuredIngredients?.length && (
+            <div className="rounded-xl bg-cream p-3">
+              <h3 className="mb-2 text-sm font-semibold text-ink">원문 재료 분량</h3>
+              <ul className="list-disc space-y-1 pl-5 text-sm text-ink">
+                {recipe.notion.measuredIngredients.map((ingredient) => <li key={ingredient}>{ingredient}</li>)}
+              </ul>
+            </div>
+          )}
+
           {recipe.steps.length > 0 && (
             <div className="flex flex-col gap-3">
               <span className="text-[14px] font-medium text-stone">조리 단계</span>
               {recipe.steps.map((step, i) => (
                 <div key={i} className="flex flex-col gap-2">
-                  <p className="text-[16px] leading-relaxed text-ink">{step.text}</p>
+                  <p className="flex items-start gap-2 text-[16px] leading-relaxed text-ink">
+                    <span className="shrink-0 text-sm font-semibold leading-relaxed text-stone">{i + 1}.</span>
+                    <span>{step.text}</span>
+                  </p>
                   {step.image && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={step.image}
-                      alt=""
-                      className="h-32 w-full rounded-lg object-cover"
-                    />
+                    <a href={step.image} target="_blank" rel="noreferrer" aria-label={`${i + 1}단계 사진 크게 보기`}
+                      className="flex h-40 items-center justify-center rounded-lg bg-cream sm:h-56">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={step.image} alt="" loading="lazy" className="h-full w-full rounded-lg object-contain" />
+                    </a>
                   )}
                 </div>
               ))}
             </div>
           )}
 
-          {recipe.notion?.photos?.map((photo) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={photo} src={photo} alt={recipe.name} loading="lazy" className="max-h-96 w-full rounded-xl object-contain" />
-          ))}
+          {!!recipe.notion?.originalSteps?.length && (
+            <details className="rounded-xl border border-border-light p-3 text-sm text-ink">
+              <summary className="cursor-pointer font-semibold">원문 조리 설명 더 보기</summary>
+              <ol className="mt-3 list-decimal space-y-2 pl-5 leading-relaxed">
+                {recipe.notion.originalSteps.map((step, index) => <li key={index}>{step}</li>)}
+              </ol>
+            </details>
+          )}
 
           {recipe.tip && (
             <p className="rounded-xl bg-cream px-3 py-2.5 text-[14px] text-stone">

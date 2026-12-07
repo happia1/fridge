@@ -79,7 +79,7 @@ export function MealSummaryCard({ meals }: { meals: MealSummaryItem[] }) {
                       ? ` · ${meal.reservation_time}`
                       : ""}
                   </span>
-                  <span className={`line-clamp-2 break-words text-xl font-medium leading-tight sm:text-2xl ${mirror.primary}`}>
+                  <span className={`line-clamp-2 break-words text-[17px] font-medium ${mirror.primary}`}>
                     {meal.main_menu}
                   </span>
                   {sidesText && (
