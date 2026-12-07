@@ -2,33 +2,38 @@
 
 import { useState } from "react";
 import { IconBook2, IconChevronRight } from "@tabler/icons-react";
-import { getNotionRecipes } from "@/app/(main)/food/actions";
+import { getSavedRecipes } from "@/app/(main)/food/actions";
 import { RecipeDetailSheet } from "@/components/food/RecipeDetailSheet";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import type { NormalizedRecipe } from "@/lib/foodSafetyRecipe";
 
-export function NotionRecipePicker({ selectedDate }: { selectedDate: string }) {
+export function SavedRecipePicker({ selectedDate }: { selectedDate: string }) {
   const [open, setOpen] = useState(false);
   const [recipes, setRecipes] = useState<NormalizedRecipe[] | null>(null);
   const [error, setError] = useState(false);
   const [query, setQuery] = useState("");
+  const [tag, setTag] = useState("");
   const [selected, setSelected] = useState<NormalizedRecipe | null>(null);
 
   const openRecipes = async () => {
     setOpen(true);
     setError(false);
     try {
-      setRecipes(await getNotionRecipes());
+      setRecipes(await getSavedRecipes());
     } catch {
       setError(true);
     }
   };
 
   const term = query.trim().toLowerCase();
-  const results = recipes?.filter((recipe) =>
-    [recipe.name, ...recipe.ingredients, ...(recipe.notion?.tags ?? [])]
-      .some((value) => value.toLowerCase().includes(term))
-  );
+  const tags = Array.from(new Set(recipes?.flatMap((recipe) => recipe.korean?.tags ?? recipe.notion?.tags ?? [])))
+    .sort((a, b) => a === "한식" ? -1 : b === "한식" ? 1 : a.localeCompare(b, "ko"));
+  const results = recipes?.filter((recipe) => {
+    const recipeTags = recipe.korean?.tags ?? recipe.notion?.tags ?? [];
+    return (!tag || recipeTags.includes(tag)) &&
+      [recipe.name, ...recipe.ingredients, ...recipeTags, ...(recipe.notion?.linkedIngredients ?? [])]
+        .some((value) => value.toLowerCase().includes(term));
+  });
 
   return (
     <>
@@ -47,6 +52,16 @@ export function NotionRecipePicker({ selectedDate }: { selectedDate: string }) {
           onChange={(event) => setQuery(event.target.value)}
           className="mb-3 min-h-11 rounded-xl border border-border-light bg-cream px-3 text-base text-ink"
         />
+        {tags.length > 0 && (
+          <label className="mb-2 flex items-center gap-2 text-sm text-stone">
+            태그
+            <select value={tag} onChange={(event) => setTag(event.target.value)}
+              className="min-h-10 min-w-0 rounded-lg border border-border-light bg-surface px-2 text-ink">
+              <option value="">전체</option>
+              {tags.map((option) => <option key={option} value={option}>{option}</option>)}
+            </select>
+          </label>
+        )}
         {error ? (
           <button type="button" onClick={openRecipes} className="min-h-11 text-sm text-stone">
             불러오지 못했어요. 다시 시도
@@ -72,9 +87,10 @@ export function NotionRecipePicker({ selectedDate }: { selectedDate: string }) {
                   )}
                   <span className="min-w-0 flex-1">
                     <span className="block font-medium">{recipe.name}</span>
-                    {recipe.notion?.tags.length ? (
-                      <span className="block text-sm text-stone">{recipe.notion.tags.join(" · ")}</span>
-                    ) : null}
+                    <span className="block text-sm text-stone">
+                      {[...(recipe.korean?.tags ?? recipe.notion?.tags ?? []),
+                        ...(recipe.korean ? [`${recipe.korean.kcal} kcal`] : [])].join(" · ")}
+                    </span>
                   </span>
                   <IconChevronRight className="shrink-0" size={16} aria-hidden />
                 </button>

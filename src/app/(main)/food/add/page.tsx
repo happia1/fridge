@@ -12,6 +12,7 @@ export default async function AddMealPage({
     date?: string;
     menu?: string;
     notionRecipe?: string;
+    koreanRecipe?: string;
     /** 추천 레시피 상세/레시피(내부) 검색 결과의 "오늘 메뉴로 추가하기"에서 넘어온 프리필 —
      * recipeImage는 이미 우리 Storage로 복사된 URL, recipeIngredients는 쉼표 구분,
      * recipeMemo는 조리 단계 요약(줄바꿈 포함) 그대로. */
@@ -20,7 +21,7 @@ export default async function AddMealPage({
     recipeMemo?: string;
   }>;
 }) {
-  const { date, menu, recipeImage, recipeIngredients, recipeMemo, notionRecipe } = await searchParams;
+  const { date, menu, recipeImage, recipeIngredients, recipeMemo, notionRecipe, koreanRecipe } = await searchParams;
   const { supabase, workspaceId } = await requireWorkspaceContext();
 
   const { data: fridgeItems } = await supabase
@@ -30,13 +31,14 @@ export default async function AddMealPage({
     .order("created_at", { ascending: false });
 
   let recipe: NormalizedRecipe | undefined;
-  if (notionRecipe) {
+  const savedRecipeId = koreanRecipe ?? notionRecipe;
+  if (savedRecipeId) {
     const { data, error } = await supabase
       .from("recipe_note")
       .select("data")
       .eq("workspace_id", workspaceId)
-      .eq("source", "notion")
-      .eq("external_id", notionRecipe)
+      .eq("source", koreanRecipe ? "korean" : "notion")
+      .eq("external_id", savedRecipeId)
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (!data) notFound();
@@ -51,7 +53,7 @@ export default async function AddMealPage({
       prefillImageUrl={recipe?.image ?? recipeImage}
       prefillIngredients={recipe?.ingredients ?? recipeIngredients?.split(",").filter(Boolean)}
       prefillMemo={recipe ? recipe.steps.slice(0, 3).map((step) => step.text).join("\n") : recipeMemo}
-      prefillRecipeUrl={recipe?.notion?.sourceUrl ?? recipe?.notion?.pageUrl}
+      prefillRecipeUrl={recipe?.notion?.reference ?? recipe?.notion?.sourceUrl ?? recipe?.notion?.pageUrl ?? recipe?.korean?.sourceUrl}
       fridgeItems={(fridgeItems as FridgeItem[]) ?? []}
     />
   );

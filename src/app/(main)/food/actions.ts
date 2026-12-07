@@ -15,13 +15,13 @@ const RECIPE_NOTE_SOURCE = "foodsafety";
 // "최근 본 레시피"는 이 개수를 넘어가면 오래된 것부터 정리한다(즐겨찾기는 예외 — 안 지움).
 const MAX_RECENT_RECIPES = 30;
 
-export async function getNotionRecipes(): Promise<NormalizedRecipe[]> {
+export async function getSavedRecipes(): Promise<NormalizedRecipe[]> {
   const { supabase, workspaceId } = await requireWorkspaceContext();
   const { data, error } = await supabase
     .from("recipe_note")
     .select("data")
     .eq("workspace_id", workspaceId)
-    .eq("source", "notion")
+    .in("source", ["notion", "korean"])
     .order("title");
 
   if (error) throw new Error(error.message);

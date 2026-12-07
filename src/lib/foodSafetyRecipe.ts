@@ -33,7 +33,25 @@ export interface NormalizedRecipe {
   steps: NormalizedRecipeStep[];
   /** 나트륨 저감 조리법 팁(RCP_NA_TIP) — 있으면 상세에 참고용으로만 노출, 없으면 null. */
   tip: string | null;
-  notion?: { pageUrl: string; sourceUrl: string | null; tags: string[]; photos?: string[] };
+  notion?: {
+    pageUrl: string;
+    sourceUrl: string | null;
+    tags: string[];
+    photos?: string[];
+    linkedIngredients?: string[];
+    reference?: string;
+    photoSource?: string;
+  };
+  korean?: {
+    tags: string[];
+    kcal: number;
+    servingGrams: number | null;
+    proteinGrams: number | null;
+    carbGrams: number | null;
+    fatGrams: number | null;
+    sodiumMg: number | null;
+    sourceUrl: string;
+  };
 }
 
 interface RawRecipeRow {

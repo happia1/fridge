@@ -44,8 +44,11 @@ export function RecipeDetailSheet({
       return;
     }
 
-    if (recipe.notion) {
-      const params = new URLSearchParams({ date: selectedDate ?? "", notionRecipe: recipe.id });
+    if (recipe.notion || recipe.korean) {
+      const params = new URLSearchParams({
+        date: selectedDate ?? "",
+        [recipe.korean ? "koreanRecipe" : "notionRecipe"]: recipe.id,
+      });
       router.push(`/food/add?${params.toString()}`);
       return;
     }
@@ -96,16 +99,51 @@ export function RecipeDetailSheet({
                 <a href={recipe.notion.pageUrl} target="_blank" rel="noreferrer" className="underline">
                   Notion에서 보기
                 </a>
+                {recipe.notion.reference && recipe.notion.reference !== recipe.notion.sourceUrl && (
+                  <a href={recipe.notion.reference} target="_blank" rel="noreferrer" className="underline">
+                    참고 조리법
+                  </a>
+                )}
+                {recipe.notion.photoSource && recipe.notion.photoSource !== recipe.notion.reference && recipe.notion.photoSource !== recipe.notion.sourceUrl && (
+                  <a href={recipe.notion.photoSource} target="_blank" rel="noreferrer" className="underline">
+                    사진 출처
+                  </a>
+                )}
                 {recipe.notion.sourceUrl && (
                   <a href={recipe.notion.sourceUrl} target="_blank" rel="noreferrer" className="underline">
                     원문 레시피
                   </a>
                 )}
               </div>
+            ) : recipe.korean ? (
+              <a href={recipe.korean.sourceUrl} target="_blank" rel="noreferrer" className="text-sm text-stone underline">
+                출처 · 식품안전나라
+              </a>
             ) : (
               <span className="text-[13px] text-[var(--text-muted)]">출처 · 식품안전나라</span>
             )}
           </div>
+
+          {recipe.korean && (
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-xl bg-cream p-3 text-sm text-ink">
+              <div>
+                <dt>열량</dt>
+                <dd className="font-semibold">{recipe.korean.kcal} kcal</dd>
+              </div>
+              <div>
+                <dt>표시 기준</dt>
+                <dd>{recipe.korean.servingGrams === null ? "원자료 중량 미표기" : `1인분 ${recipe.korean.servingGrams} g`}</dd>
+              </div>
+              {([
+                ["탄수화물", recipe.korean.carbGrams, "g"],
+                ["단백질", recipe.korean.proteinGrams, "g"],
+                ["지방", recipe.korean.fatGrams, "g"],
+                ["나트륨", recipe.korean.sodiumMg, "mg"],
+              ] as const).map(([label, value, unit]) => value !== null && (
+                <div key={label}><dt>{label}</dt><dd>{value} {unit}</dd></div>
+              ))}
+            </dl>
+          )}
 
           {recipe.ingredients.length > 0 && (
             <div className="flex flex-col gap-1.5">
@@ -159,7 +197,7 @@ export function RecipeDetailSheet({
             className="flex h-11 items-center justify-center gap-1.5 rounded-2xl bg-ink text-[17px] font-medium text-cream disabled:opacity-60"
           >
             {isAdding && <IconLoader2 size={16} className="animate-spin" />}
-            {onFillFromRecipe ? "이 레시피로 채우기" : recipe.notion ? "식단에 넣기" : "오늘 메뉴로 추가하기"}
+            {onFillFromRecipe ? "이 레시피로 채우기" : (recipe.notion || recipe.korean) ? "식단에 넣기" : "오늘 메뉴로 추가하기"}
           </button>
         </div>
       )}
