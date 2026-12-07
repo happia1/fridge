@@ -79,7 +79,10 @@ export function RecipeSection({
         </button>
       </div>
 
-      <SavedRecipePicker selectedDate={selectedDate} />
+      <SavedRecipePicker
+        inline
+        selectedDate={new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" }).format(new Date())}
+      />
 
       <RecipeDetailSheet
         recipe={recommendedRecipe}

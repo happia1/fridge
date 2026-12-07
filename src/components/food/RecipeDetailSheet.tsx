@@ -124,6 +124,21 @@ export function RecipeDetailSheet({
             )}
           </div>
 
+          {recipe.notion && (
+            <dl className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-stone">
+              {([
+                ["코스", recipe.notion.courses?.join(" · ")],
+                ["요리 스타일", recipe.notion.cuisines?.join(" · ")],
+                ["크레딧", recipe.notion.credit],
+                ["준비 시간", recipe.notion.prepMinutes != null ? `${recipe.notion.prepMinutes}분` : null],
+                ["총 소요시간", recipe.notion.totalMinutes != null ? `${recipe.notion.totalMinutes}분` : null],
+                ["태그", recipe.notion.tags.join(" · ")],
+              ] as const).filter(([, value]) => value).map(([label, value]) => (
+                <div key={label} className="flex gap-1.5"><dt>{label}</dt><dd className="font-medium text-ink">{value}</dd></div>
+              ))}
+            </dl>
+          )}
+
           {recipe.korean && (
             <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-xl bg-cream p-3 text-sm text-ink">
               <div>

@@ -265,14 +265,6 @@ export function FoodTabletHome({
             </>
           )}
 
-          <SuggestionSection
-            workspaceId={workspaceId}
-            selectedDate={selectedDate}
-            frequentMenus={frequentMenus}
-            trackingDays={trackingDays}
-            activeVote={blockingVote}
-          />
-
           <RecipeSection
             workspaceId={workspaceId}
             selectedDate={selectedDate}
@@ -281,6 +273,14 @@ export function FoodTabletHome({
             recipeNotesCount={recipeNotesCount}
             blogSearchEnabled={blogSearchEnabled}
             autoOpenSearch={autoOpenRecipeSearch}
+          />
+
+          <SuggestionSection
+            workspaceId={workspaceId}
+            selectedDate={selectedDate}
+            frequentMenus={frequentMenus}
+            trackingDays={trackingDays}
+            activeVote={blockingVote}
           />
         </div>
 

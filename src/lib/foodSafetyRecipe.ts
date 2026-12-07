@@ -41,6 +41,12 @@ export interface NormalizedRecipe {
     linkedIngredients?: string[];
     reference?: string;
     photoSource?: string;
+    courses?: string[];
+    cuisines?: string[];
+    credit?: string | null;
+    prepMinutes?: number | null;
+    totalMinutes?: number | null;
+    favorite?: boolean;
   };
   korean?: {
     tags: string[];
