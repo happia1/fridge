@@ -48,7 +48,7 @@ export default async function AddMealPage({
       workspaceId={workspaceId}
       defaultDate={date ?? toDateStr(new Date())}
       defaultMenu={recipe?.name ?? menu}
-      prefillImageUrl={recipeImage}
+      prefillImageUrl={recipe?.image ?? recipeImage}
       prefillIngredients={recipe?.ingredients ?? recipeIngredients?.split(",").filter(Boolean)}
       prefillMemo={recipe ? recipe.steps.slice(0, 3).map((step) => step.text).join("\n") : recipeMemo}
       prefillRecipeUrl={recipe?.notion?.sourceUrl ?? recipe?.notion?.pageUrl}

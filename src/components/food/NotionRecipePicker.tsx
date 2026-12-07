@@ -66,7 +66,11 @@ export function NotionRecipePicker({ selectedDate }: { selectedDate: string }) {
                   onClick={() => setSelected(recipe)}
                   className="flex min-h-12 w-full items-center justify-between gap-3 py-2 text-left text-ink"
                 >
-                  <span>
+                  {recipe.image && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={recipe.image} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
+                  )}
+                  <span className="min-w-0 flex-1">
                     <span className="block font-medium">{recipe.name}</span>
                     {recipe.notion?.tags.length ? (
                       <span className="block text-sm text-stone">{recipe.notion.tags.join(" · ")}</span>

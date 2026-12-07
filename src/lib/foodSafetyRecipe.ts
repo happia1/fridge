@@ -33,7 +33,7 @@ export interface NormalizedRecipe {
   steps: NormalizedRecipeStep[];
   /** 나트륨 저감 조리법 팁(RCP_NA_TIP) — 있으면 상세에 참고용으로만 노출, 없으면 null. */
   tip: string | null;
-  notion?: { pageUrl: string; sourceUrl: string | null; tags: string[] };
+  notion?: { pageUrl: string; sourceUrl: string | null; tags: string[]; photos?: string[] };
 }
 
 interface RawRecipeRow {

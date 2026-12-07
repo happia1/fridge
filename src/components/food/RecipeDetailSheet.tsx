@@ -142,6 +142,11 @@ export function RecipeDetailSheet({
             </div>
           )}
 
+          {recipe.notion?.photos?.map((photo) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={photo} src={photo} alt={recipe.name} loading="lazy" className="max-h-96 w-full rounded-xl object-contain" />
+          ))}
+
           {recipe.tip && (
             <p className="rounded-xl bg-cream px-3 py-2.5 text-[14px] text-stone">
               💡 {recipe.tip}
