@@ -67,11 +67,11 @@ export function MealSummaryCard({ meals }: { meals: MealSummaryItem[] }) {
               <Link
                 key={meal.id}
                 href="/food"
-                className={`flex w-full shrink-0 snap-start items-center gap-2.5 ${
+                className={`flex w-full shrink-0 snap-start items-center gap-3 py-2 sm:gap-4 ${
                   hasMultiple ? "px-8" : ""
                 }`}
               >
-                <MealThumbnail meal={meal} className="h-10 w-10" />
+                <MealThumbnail meal={meal} className="h-[72px] w-[72px] sm:h-24 sm:w-24" />
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className={`text-[13px] ${mirror.muted}`}>
                     {meal.tag} · {meal.type}
@@ -79,7 +79,7 @@ export function MealSummaryCard({ meals }: { meals: MealSummaryItem[] }) {
                       ? ` · ${meal.reservation_time}`
                       : ""}
                   </span>
-                  <span className={`truncate text-[17px] font-medium ${mirror.primary}`}>
+                  <span className={`line-clamp-2 break-words text-xl font-medium leading-tight sm:text-2xl ${mirror.primary}`}>
                     {meal.main_menu}
                   </span>
                   {sidesText && (

@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { IconToolsKitchen2 } from "@tabler/icons-react";
-import { SavedRecipePicker } from "@/components/food/SavedRecipePicker";
 import { SectionLabel } from "@/components/home/SectionLabel";
 import { MealSummaryCard, type MealSummaryItem } from "@/components/home/MealSummaryCard";
 
@@ -26,7 +25,6 @@ export function HomeMealSection({
       </SectionLabel>
       <div className="pl-section-indent">
         <MealSummaryCard meals={meals} />
-        <SavedRecipePicker selectedDate={defaultDate} />
       </div>
     </section>
   );
