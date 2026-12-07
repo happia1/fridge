@@ -4,6 +4,7 @@ import { useState } from "react";
 import { IconToolsKitchen2, IconSearch } from "@tabler/icons-react";
 import { mirror } from "@/lib/homeTheme";
 import { SectionLabel } from "@/components/home/SectionLabel";
+import { NotionRecipePicker } from "@/components/food/NotionRecipePicker";
 import { RecipeDetailSheet } from "@/components/food/RecipeDetailSheet";
 import { RecipeNoteSheet } from "@/components/food/RecipeNoteSheet";
 import { RecipeSearchSheet } from "@/components/food/RecipeSearchSheet";
@@ -77,6 +78,8 @@ export function RecipeSection({
           레시피 노트 {recipeNotesCount} ›
         </button>
       </div>
+
+      <NotionRecipePicker selectedDate={selectedDate} />
 
       <RecipeDetailSheet
         recipe={recommendedRecipe}

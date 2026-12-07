@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { IconToolsKitchen2 } from "@tabler/icons-react";
+import { NotionRecipePicker } from "@/components/food/NotionRecipePicker";
 import { SectionLabel } from "@/components/home/SectionLabel";
 import { MealSummaryCard, type MealSummaryItem } from "@/components/home/MealSummaryCard";
 
@@ -25,6 +26,7 @@ export function HomeMealSection({
       </SectionLabel>
       <div className="pl-section-indent">
         <MealSummaryCard meals={meals} />
+        <NotionRecipePicker selectedDate={defaultDate} />
       </div>
     </section>
   );

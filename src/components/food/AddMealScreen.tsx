@@ -61,6 +61,7 @@ export function AddMealScreen({
   prefillImageUrl,
   prefillIngredients,
   prefillMemo,
+  prefillRecipeUrl,
   fridgeItems,
   existingMeal,
 }: {
@@ -74,6 +75,7 @@ export function AddMealScreen({
   prefillIngredients?: string[];
   /** 추천 레시피 상세에서 넘어온 조리 단계 요약(3줄 이내). */
   prefillMemo?: string;
+  prefillRecipeUrl?: string;
   fridgeItems: FridgeItem[];
   existingMeal?: Meal;
 }) {
@@ -92,7 +94,7 @@ export function AddMealScreen({
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [videoId, setVideoId] = useState<string | null>(existingMeal?.video_id ?? null);
   const [recipeTitle, setRecipeTitle] = useState<string | null>(existingMeal?.recipe_title ?? null);
-  const [recipeUrl, setRecipeUrl] = useState<string | null>(existingMeal?.recipe_url ?? null);
+  const [recipeUrl, setRecipeUrl] = useState<string | null>(existingMeal?.recipe_url ?? prefillRecipeUrl ?? null);
   const [selectedIngredients, setSelectedIngredients] = useState<string[]>(
     existingMeal?.ingredients ?? prefillIngredients ?? []
   );

@@ -44,6 +44,12 @@ export function RecipeDetailSheet({
       return;
     }
 
+    if (recipe.notion) {
+      const params = new URLSearchParams({ date: selectedDate ?? "", notionRecipe: recipe.id });
+      router.push(`/food/add?${params.toString()}`);
+      return;
+    }
+
     setIsAdding(true);
 
     let imageUrl = "";
@@ -85,7 +91,20 @@ export function RecipeDetailSheet({
 
           <div className="flex flex-col gap-1">
             <span className="text-[19px] font-medium text-ink">{recipe.name}</span>
-            <span className="text-[13px] text-[var(--text-muted)]">출처: 식품안전나라</span>
+            {recipe.notion ? (
+              <div className="flex flex-wrap gap-3 text-[14px] text-stone">
+                <a href={recipe.notion.pageUrl} target="_blank" rel="noreferrer" className="underline">
+                  Notion에서 보기
+                </a>
+                {recipe.notion.sourceUrl && (
+                  <a href={recipe.notion.sourceUrl} target="_blank" rel="noreferrer" className="underline">
+                    원문 레시피
+                  </a>
+                )}
+              </div>
+            ) : (
+              <span className="text-[13px] text-[var(--text-muted)]">출처 · 식품안전나라</span>
+            )}
           </div>
 
           {recipe.ingredients.length > 0 && (
@@ -135,7 +154,7 @@ export function RecipeDetailSheet({
             className="flex h-11 items-center justify-center gap-1.5 rounded-2xl bg-ink text-[17px] font-medium text-cream disabled:opacity-60"
           >
             {isAdding && <IconLoader2 size={16} className="animate-spin" />}
-            {onFillFromRecipe ? "이 레시피로 채우기" : "오늘 메뉴로 추가하기"}
+            {onFillFromRecipe ? "이 레시피로 채우기" : recipe.notion ? "식단에 넣기" : "오늘 메뉴로 추가하기"}
           </button>
         </div>
       )}
