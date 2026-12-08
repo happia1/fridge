@@ -107,7 +107,7 @@ export function HomeTabletHome({
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="mx-auto flex max-w-5xl flex-col gap-5 px-2 pb-5 sm:px-4 [&_[data-section-label]]:text-sm [&_[data-section-label]]:text-ink">
+      <div className="mx-auto flex max-w-5xl flex-col gap-5 px-2 pb-5 sm:px-4">
         <HomeClockWeather nowIso={nowIso} weather={weather} />
         <AppShortcuts diaryUrl={diaryUrl} ledgerUrl={ledgerUrl} />
         <div className={`border-y py-4 ${mirror.hairline}`}>

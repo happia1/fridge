@@ -1,11 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { IconPaperclip } from "@tabler/icons-react";
+import { IconCalendar, IconPaperclip } from "@tabler/icons-react";
 import { mirror } from "@/lib/homeTheme";
-import { getKeywordColor } from "@/lib/scheduleKeywords";
 import { isPeriodSchedule } from "@/lib/scheduleFormat";
-import { EventMarker } from "@/components/schedule/EventMarker";
 import type { Schedule, Todo } from "@/types";
 
 const PREVIEW_COUNT = 3;
@@ -62,16 +60,17 @@ export function TodayEvents({
                 <Link
                   key={s.id}
                   href={`/schedule?view=month&date=${s.date_start}&highlight=${s.id}`}
-                  className="flex items-center gap-2"
+                  className="flex min-h-9 items-center gap-2"
                 >
-                  <EventMarker type="bar" color={getKeywordColor(s.keyword_main)} />
+                  <IconCalendar size={17} stroke={1.5} className={`shrink-0 ${mirror.secondary}`} />
                   <span
-                    className={`min-w-0 flex-1 truncate text-[16px] ${
+                    className={`min-w-0 flex-1 truncate text-[14px] tracking-[-0.01em] ${
                       s.is_important ? "font-medium" : ""
                     } ${mirror.primary}`}
                   >
                     {s.title}
                   </span>
+                  <span className={`shrink-0 text-xs tabular-nums ${mirror.secondary}`}>{s.time_start?.slice(0, 5) || "종일"}</span>
                   {s.memo && <IconPaperclip size={11} className={`shrink-0 ${mirror.muted}`} />}
                 </Link>
               ))}
@@ -84,16 +83,17 @@ export function TodayEvents({
                 <Link
                   key={s.id}
                   href={`/schedule?view=month&date=${s.date_start}&highlight=${s.id}`}
-                  className="flex items-center gap-2"
+                  className="flex min-h-9 items-center gap-2"
                 >
-                  <EventMarker type="dot" color={getKeywordColor(s.keyword_main)} />
+                  <IconCalendar size={17} stroke={1.5} className={`shrink-0 ${mirror.secondary}`} />
                   <span
-                    className={`min-w-0 flex-1 truncate text-[16px] ${
+                    className={`min-w-0 flex-1 truncate text-[14px] tracking-[-0.01em] ${
                       s.is_important ? "font-medium" : ""
                     } ${mirror.primary}`}
                   >
                     {s.title}
                   </span>
+                  <span className={`shrink-0 text-xs tabular-nums ${mirror.secondary}`}>{s.time_start?.slice(0, 5) || "종일"}</span>
                   {s.memo && <IconPaperclip size={11} className={`shrink-0 ${mirror.muted}`} />}
                 </Link>
               ))}
@@ -105,13 +105,14 @@ export function TodayEvents({
               {visibleTodoEntries.map(({ todo, isOverdue }) => (
                 <button
                   key={todo.id}
-                  aria-pressed={todo.is_done}
+                  role="checkbox"
+                  aria-checked={todo.is_done}
                   onClick={() => onToggleTodo(todo, isOverdue)}
-                  className="flex items-center gap-2 text-left"
+                  className="flex min-h-9 items-center gap-2 text-left"
                 >
-                  <EventMarker type="check" done={todo.is_done} />
+                  <span aria-hidden className={`grid size-4 shrink-0 place-items-center rounded-[3px] border border-current text-xs ${mirror.secondary}`}>{todo.is_done ? "✓" : ""}</span>
                   <span
-                    className={`min-w-0 flex-1 truncate text-[16px] ${
+                    className={`min-w-0 flex-1 truncate text-[14px] tracking-[-0.01em] ${
                       todo.is_done ? `line-through ${mirror.secondary}` : mirror.primary
                     }`}
                   >

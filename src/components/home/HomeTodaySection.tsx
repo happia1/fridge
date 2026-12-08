@@ -159,7 +159,7 @@ export function HomeTodaySection({
       <SectionLabel icon={<IconCalendar size={14} />} onAdd={() => setPickerOpen(true)} addLabel="일정 등록">
         오늘 뭐하지
       </SectionLabel>
-      <div className="pl-section-indent">
+      <div>
         {schedules.length === 0 && todos.length === 0 && overdue.length === 0 && naverEvents.length === 0 && (
           <p className={`py-1 text-sm ${mirror.secondary}`}>오늘 등록된 일정과 할 일이 없어요.</p>
         )}

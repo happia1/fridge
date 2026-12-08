@@ -234,7 +234,7 @@ export function FoodTabletHome({
   );
 
   return (
-      <div className="flex h-full gap-8">
+      <div className="flex h-full gap-4 lg:gap-6">
         <div className="flex w-[42%] flex-col gap-4 overflow-y-auto">
           <WeekCalendar weekDates={weekDates} selectedDate={selectedDate} datesWithMeals={datesWithMeals} />
 
@@ -290,10 +290,11 @@ export function FoodTabletHome({
           // 가로: 아코디언 대신 상단 탭 — 선택된 탭이 우측 전체 높이를 그대로 쓴다(뭐
           // 사야하지 탭의 기록 달력이 아코디언 압축으로 잘리지 않게 하려는 목적).
           <div className="flex min-h-0 flex-1 flex-col gap-3">
-            <div className="flex shrink-0 gap-2">
+            <div className="grid shrink-0 grid-cols-2 divide-x divide-border-light border-y border-border-light">
               <button
                 onClick={() => setExpanded("fridge")}
-                className={`flex items-center gap-1.5 rounded-xl px-3 py-2 text-[14px] font-medium ${
+                aria-pressed={fridgeOpen}
+                className={`flex min-h-11 items-center gap-2 px-3 text-sm font-medium ${
                   fridgeOpen ? "bg-honey/15 text-honey" : mirror.muted
                 }`}
               >
@@ -302,7 +303,8 @@ export function FoodTabletHome({
               </button>
               <button
                 onClick={() => setExpanded("cart")}
-                className={`flex items-center gap-1.5 rounded-xl px-3 py-2 text-[14px] font-medium ${
+                aria-pressed={!fridgeOpen}
+                className={`flex min-h-11 items-center gap-2 px-3 text-sm font-medium ${
                   !fridgeOpen ? "bg-honey/15 text-honey" : mirror.muted
                 }`}
               >

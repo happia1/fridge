@@ -152,18 +152,6 @@ export default async function FoodPage({
 
               <div className="h-px w-full shrink-0 bg-border-light" />
 
-              <RecipeSection
-                workspaceId={workspaceId}
-                selectedDate={selectedDate}
-                recipeEnabled={recipeEnabled}
-                recommendedRecipe={recommendedRecipe}
-                recipeNotesCount={recipeNotes.favorites.length}
-                blogSearchEnabled={blogSearchEnabled}
-                autoOpenSearch={openRecipe === "1"}
-              />
-
-              <div className="h-px w-full shrink-0 bg-border-light" />
-
               <FoodTabActions
                 workspaceId={workspaceId}
                 fridgeItems={(fridgeItems as FridgeItem[]) ?? []}
@@ -177,6 +165,18 @@ export default async function FoodPage({
                 frequentMenus={frequentMenus}
                 trackingDays={trackingDays}
                 activeVote={blockingVote}
+              />
+
+              <div className="h-px w-full shrink-0 bg-border-light" />
+
+              <RecipeSection
+                workspaceId={workspaceId}
+                selectedDate={selectedDate}
+                recipeEnabled={recipeEnabled}
+                recommendedRecipe={recommendedRecipe}
+                recipeNotesCount={recipeNotes.favorites.length}
+                blogSearchEnabled={blogSearchEnabled}
+                autoOpenSearch={openRecipe === "1"}
               />
             </ScrollRegion>
           </>

@@ -21,17 +21,17 @@ export function FoodTabActions({
 
   return (
     <>
-      <div className="grid grid-cols-2">
+      <div className="grid grid-cols-2 divide-x divide-border-light border-y border-border-light">
         <button
           onClick={() => setStockOpen(true)}
-          className="flex items-center justify-center gap-2 py-2.5 pr-3 text-[16px] text-stone"
+          className="flex min-h-11 items-center justify-center gap-2 px-2 text-sm font-medium text-ink"
         >
           <IconFridge size={16} className="text-honey" />
           집에 뭐 있지
         </button>
         <button
           onClick={openShoppingSheet}
-          className="flex items-center justify-center gap-2 border-l border-border-light py-2.5 pl-3 text-[16px] text-stone"
+          className="flex min-h-11 items-center justify-center gap-2 px-2 text-sm font-medium text-ink"
         >
           <IconShoppingCart size={16} className="text-honey" />
           뭐 사야하지

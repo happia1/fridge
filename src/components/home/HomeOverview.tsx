@@ -10,12 +10,14 @@ export function HomeOverview({
   schedule: ReactNode;
   shopping: ReactNode;
 }) {
+  const panel = `min-w-0 rounded-xl border bg-surface/60 p-3 min-[520px]:p-4 ${mirror.hairline}`;
+
   return (
-    <div className="grid items-start gap-5 min-[520px]:grid-cols-2 sm:gap-8">
-      <div className="min-w-0">{meals}</div>
-      <div className="flex min-w-0 flex-col gap-3">
-        {shopping}
-        <div className={`border-t pt-3 ${mirror.hairline}`}>{schedule}</div>
+    <div className="grid items-start gap-4 min-[520px]:grid-cols-[1.12fr_1fr] sm:gap-6 [&_[data-section-label]]:text-[17px] [&_[data-section-label]]:font-medium [&_[data-section-label]]:tracking-[-0.015em] [&_[data-section-label]]:text-ink">
+      <div className={panel}>{meals}</div>
+      <div className="flex min-w-0 flex-col gap-4">
+        <div className={panel}>{shopping}</div>
+        <div className={panel}>{schedule}</div>
       </div>
     </div>
   );

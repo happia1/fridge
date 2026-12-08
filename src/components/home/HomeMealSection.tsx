@@ -23,9 +23,7 @@ export function HomeMealSection({
       >
         오늘 뭐먹지
       </SectionLabel>
-      <div className="pl-section-indent">
-        <MealSummaryCard meals={meals} />
-      </div>
+      {meals.length ? <MealSummaryCard meals={meals} /> : <p className="text-sm text-stone">오늘 등록된 식단이 없어요.</p>}
     </section>
   );
 }
