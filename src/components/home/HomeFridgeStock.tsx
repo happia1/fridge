@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { IconFridge, IconPlus } from "@tabler/icons-react";
 import { addFridgeItem } from "@/app/(main)/food/actions";
 import { FRIDGE_CATEGORIES } from "@/components/food/FridgeStockSheet";
+import { Input } from "@/components/ui/Input";
 import { SectionLabel } from "@/components/home/SectionLabel";
 import { mirror } from "@/lib/homeTheme";
 import type { FridgeCategory, FridgeItem } from "@/types";
@@ -35,16 +36,16 @@ export function HomeFridgeStock({ items, workspaceId }: { items: FridgeItem[]; w
     <section className="flex min-w-0 flex-col gap-3">
       <SectionLabel icon={<IconFridge size={16} />}>집에 뭐 있지</SectionLabel>
       <form onSubmit={submit} className="flex min-w-0 flex-wrap items-center gap-2">
-        <input aria-label="냉장고 재료 이름" placeholder="예: 달걀, 두부" value={name}
+        <Input aria-label="냉장고 재료 이름" placeholder="예: 달걀, 두부" value={name}
           maxLength={100} disabled={pending} onChange={(event) => setName(event.target.value)}
-          className={`min-h-11 min-w-24 flex-1 border-b bg-transparent px-1 text-base ${mirror.hairline} ${mirror.primary}`} />
+          className="min-h-11 min-w-24 flex-1 rounded-xl px-3 text-sm" />
         <select aria-label="보관 위치" value={category} disabled={pending}
           onChange={(event) => setCategory(event.target.value as FridgeCategory)}
-          className={`min-h-11 border-b bg-surface px-1 text-sm ${mirror.hairline} ${mirror.primary}`}>
+          className="min-h-11 rounded-xl border border-input-border bg-input px-2 text-sm text-input-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-honey">
           {FRIDGE_CATEGORIES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
         </select>
         <button type="submit" disabled={pending || !name.trim()}
-          className={`flex min-h-11 items-center gap-1 px-2 text-sm font-medium disabled:opacity-40 ${mirror.primary}`}>
+          className="flex min-h-11 items-center gap-1 rounded-full bg-honey px-3 text-sm font-semibold text-cream focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey disabled:opacity-50">
           <IconPlus size={16} aria-hidden /> 추가
         </button>
       </form>

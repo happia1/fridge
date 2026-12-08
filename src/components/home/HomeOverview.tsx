@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { mirror } from "@/lib/homeTheme";
 
 export function HomeOverview({
   meals,
@@ -14,12 +13,12 @@ export function HomeOverview({
   notes: ReactNode;
   fridge: ReactNode;
 }) {
-  const panel = `min-w-0 rounded-xl border bg-surface/60 p-3 min-[520px]:p-4 ${mirror.hairline}`;
+  const panel = `min-w-0 rounded-2xl bg-surface p-4`;
 
   return (
-    <div className="grid items-start gap-4 min-[520px]:grid-cols-[1.12fr_1fr] sm:gap-6 [&_[data-section-label]]:text-[17px] [&_[data-section-label]]:font-medium [&_[data-section-label]]:tracking-[-0.015em] [&_[data-section-label]]:text-ink">
+    <div className="grid items-start gap-3 min-[520px]:grid-cols-[1.12fr_1fr] sm:gap-4 [&_[data-section-label]]:text-[17px] [&_[data-section-label]]:font-medium [&_[data-section-label]]:tracking-[-0.015em] [&_[data-section-label]]:text-ink">
       <div className={panel}>{meals}</div>
-      <div className="flex min-w-0 flex-col gap-4">
+      <div className="flex min-w-0 flex-col gap-3 sm:gap-4">
         <div className={panel}>{shopping}</div>
         <div className={panel}>{schedule}</div>
       </div>

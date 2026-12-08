@@ -30,7 +30,7 @@ export function DockBar({ diaryUrl, diary = false, fridgeUrl, ledgerUrl }: {
 
   return (
     <nav aria-label={diary ? "느린 달력 탭" : "냉장고 탭"}
-      className="fixed inset-x-0 bottom-0 z-40 flex h-[var(--dock-h)] items-center justify-around border-t border-border-light bg-cream pb-[env(safe-area-inset-bottom)]"
+      className="fixed inset-x-0 bottom-0 z-40 flex h-[var(--dock-h)] items-center gap-1 border-t border-border-light bg-cream px-2 pb-[env(safe-area-inset-bottom)]"
     >
       {tabs.map(({ href, label, icon: Icon }) => {
         const active = pathname === href || (!diary && pathname.startsWith(`${href}/`));
@@ -39,12 +39,13 @@ export function DockBar({ diaryUrl, diary = false, fridgeUrl, ledgerUrl }: {
             aria-current={active ? "page" : undefined}
             key={href}
             href={!diary && href === "/schedule" && diaryUrl ? `${diaryUrl}/schedule` : href}
-            className={`flex flex-col items-center gap-1 ${
-              active ? mirror.primary : mirror.secondary
+            className={`relative flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey ${
+              active ? `bg-surface ${mirror.primary}` : mirror.secondary
             }`}
           >
-            <Icon size={22} stroke={1.75} />
-            <span className="text-[13px] font-medium">{!diary && href === "/schedule" && diaryUrl ? "느린 달력" : label}</span>
+            <Icon size={20} stroke={1.7} aria-hidden />
+            {active && <span aria-hidden className="absolute right-2 top-2 size-1.5 rounded-full bg-honey" />}
+            <span className="w-full truncate text-xs font-medium leading-tight">{!diary && href === "/schedule" && diaryUrl ? "느린 달력" : label}</span>
           </Link>
         );
       })}

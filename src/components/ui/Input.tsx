@@ -8,9 +8,9 @@ import type { InputHTMLAttributes, TextareaHTMLAttributes } from "react";
 // "border"와 겹치지 않게 하고, border-b만 남긴다 — 스마트미러 스타일 화면(식탁 탭 등)에서 사용.
 const VARIANT_BASE = {
   boxed:
-    "border border-input-border bg-input text-input-text placeholder:text-input-placeholder focus:outline-none",
+    "border border-input-border bg-input text-input-text placeholder:text-input-placeholder focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey",
   underline:
-    "border-x-0 border-t-0 border-b border-input-border bg-transparent text-input-text placeholder:text-input-placeholder focus:outline-none",
+    "border-x-0 border-t-0 border-b border-input-border bg-transparent text-input-text placeholder:text-input-placeholder focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey",
 } as const;
 
 type Variant = keyof typeof VARIANT_BASE;
