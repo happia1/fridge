@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { IconShoppingCart } from "@tabler/icons-react";
+import { IconCheck, IconShoppingCart } from "@tabler/icons-react";
 import { toggleShoppingPurchased } from "@/app/(main)/home/actions";
 import { mirror } from "@/lib/homeTheme";
 import { SectionLabel } from "@/components/home/SectionLabel";
@@ -34,14 +34,20 @@ export function HomeShoppingSection({ shoppingItems }: { shoppingItems: Shopping
         장바구니
       </SectionLabel>
       {preview.length ? (
-        <ul>
+        <ul className={`divide-y divide-[var(--hairline)] overflow-hidden rounded-xl border bg-cream ${mirror.hairline}`}>
           {preview.map((item) => (
             <li key={item.id}>
-              <label className={`flex min-h-9 cursor-pointer items-center gap-2.5 text-sm leading-snug tracking-[-0.01em] ${mirror.primary}`}>
+              <label className={`flex min-h-11 cursor-pointer items-center gap-3 px-3 py-2 text-sm leading-snug hover:bg-surface has-[:disabled]:cursor-wait ${mirror.primary}`}>
                 <input type="checkbox" checked={pendingId === item.id} disabled={pendingId !== null}
                   onChange={() => void checkItem(item.id)}
-                  className="size-4 shrink-0 accent-sage" />
-                <span className="min-w-0 break-words">{item.name}</span>
+                  className="peer sr-only" />
+                <span
+                  aria-hidden="true"
+                  className="grid size-[18px] shrink-0 place-items-center rounded border border-stone text-transparent peer-checked:border-sage peer-checked:bg-sage peer-checked:text-cream peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-honey"
+                >
+                  <IconCheck size={13} stroke={2.5} />
+                </span>
+                <span className="min-w-0 break-keep [overflow-wrap:anywhere]">{item.name}</span>
               </label>
             </li>
           ))}
