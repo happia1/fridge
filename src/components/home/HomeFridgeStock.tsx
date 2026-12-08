@@ -32,8 +32,8 @@ export function HomeFridgeStock({ items, workspaceId }: { items: FridgeItem[]; w
   };
 
   return (
-    <section className={`flex min-w-0 flex-col gap-3 border-t pt-4 ${mirror.hairline}`}>
-      <SectionLabel icon={<IconFridge size={16} />}>지금 냉장고에 있는 음식</SectionLabel>
+    <section className="flex min-w-0 flex-col gap-3">
+      <SectionLabel icon={<IconFridge size={16} />}>집에 뭐 있지</SectionLabel>
       <form onSubmit={submit} className="flex min-w-0 flex-wrap items-center gap-2">
         <input aria-label="냉장고 재료 이름" placeholder="예: 달걀, 두부" value={name}
           maxLength={100} disabled={pending} onChange={(event) => setName(event.target.value)}
@@ -49,7 +49,7 @@ export function HomeFridgeStock({ items, workspaceId }: { items: FridgeItem[]; w
         </button>
       </form>
       {message && <p role="status" className={`text-sm ${mirror.secondary}`}>{message}</p>}
-      <div className="grid gap-3 min-[520px]:grid-cols-3">
+      <div className="grid gap-3 min-[880px]:grid-cols-3">
         {FRIDGE_CATEGORIES.map(({ value, label }) => {
           const group = items.filter((item) => item.category === value);
           return (

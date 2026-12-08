@@ -5,10 +5,14 @@ export function HomeOverview({
   meals,
   schedule,
   shopping,
+  notes,
+  fridge,
 }: {
   meals: ReactNode;
   schedule: ReactNode;
   shopping: ReactNode;
+  notes: ReactNode;
+  fridge: ReactNode;
 }) {
   const panel = `min-w-0 rounded-xl border bg-surface/60 p-3 min-[520px]:p-4 ${mirror.hairline}`;
 
@@ -19,6 +23,8 @@ export function HomeOverview({
         <div className={panel}>{shopping}</div>
         <div className={panel}>{schedule}</div>
       </div>
+      <div className={panel}>{notes}</div>
+      <div className={panel}>{fridge}</div>
     </div>
   );
 }

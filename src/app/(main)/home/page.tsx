@@ -223,6 +223,16 @@ export default async function HomePage() {
   const shoppingSection = <HomeShoppingSection shoppingItems={shoppingItems ?? []} />;
   const fridgeStockSection = <HomeFridgeStock items={(fridgeItems ?? []) as FridgeItem[]} workspaceId={workspaceId} />;
 
+  const overview = (
+    <HomeOverview
+      meals={mealTodaySection}
+      schedule={scheduleTodaySection}
+      shopping={shoppingSection}
+      notes={stickySection}
+      fridge={fridgeStockSection}
+    />
+  );
+
   return (
     <TabPageFrame className={`${mirror.bg} px-4 pt-6 pb-4`}>
       <DeviceLayoutSwitch
@@ -231,9 +241,7 @@ export default async function HomePage() {
             <div className="shrink-0">{headerNode}</div>
             <div className={`my-3 h-px w-full shrink-0 ${mirror.hairlineBg}`} />
             <ScrollRegion>
-              <HomeOverview meals={mealTodaySection} schedule={scheduleTodaySection} shopping={shoppingSection} />
-              <div className={`my-4 border-t pt-3 ${mirror.hairline}`}>{stickySection}</div>
-              {fridgeStockSection}
+              {overview}
             </ScrollRegion>
           </div>
         }
@@ -246,17 +254,13 @@ export default async function HomePage() {
               weather={weather}
               nowIso={new Date().toISOString()}
               pinnedMemos={pinnedMemoRows ?? []}
-              stickers={stickers ?? []}
               workspaceId={workspaceId}
               currentUserId={user.id}
               membersById={membersByUserId}
               commentsByNotice={pinnedMemoComments}
-              mealTodaySection={mealTodaySection}
-              scheduleTodaySection={scheduleTodaySection}
               diaryUrl={process.env.FRIDGE_DIARY_URL}
               ledgerUrl={process.env.FRIDGE_LEDGER_URL}
-              shoppingSection={shoppingSection}
-              fridgeStockSection={fridgeStockSection}
+              overview={overview}
             />
           </div>
         }

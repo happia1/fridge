@@ -9,7 +9,6 @@ import { AVATAR_SIZE } from "@/lib/uiTokens";
 import { mirror } from "@/lib/homeTheme";
 import { NoticeDetailSheet } from "@/components/board/NoticeDetailSheet";
 import { PinnedNoticeBanner } from "@/components/home/PinnedNoticeBanner";
-import { HomeOverview } from "@/components/home/HomeOverview";
 import { AppShortcuts } from "@/components/home/AppShortcuts";
 import type { FamilyMemberStatus } from "@/components/home/HomeHeader";
 import type { WorkspaceMemberInfo } from "@/lib/members";
@@ -37,39 +36,16 @@ function TabletFamilyList({ familyStatus }: { familyStatus: FamilyMemberStatus[]
   );
 }
 
-function TabletLatestNote({
-  note,
-  author,
-  onOpen,
-}: {
-  note: Notice | null;
-  author: string;
-  onOpen: () => void;
-}) {
-  if (!note) return null;
-  return (
-    <button onClick={onOpen} className={`flex flex-col gap-1 border-b py-3 text-left ${mirror.hairline}`}>
-      <span className={mirror.label}>쪽지</span>
-      <p className={`line-clamp-2 text-[14px] leading-relaxed ${mirror.primary}`}>{note.content}</p>
-      <span className={`text-[11px] ${mirror.muted}`}>{author}</span>
-    </button>
-  );
-}
-
 export function HomeTabletHome({
   familyStatus,
   weather,
   nowIso,
   pinnedMemos,
-  stickers,
   workspaceId,
   currentUserId,
   membersById,
   commentsByNotice,
-  mealTodaySection,
-  scheduleTodaySection,
-  fridgeStockSection,
-  shoppingSection,
+  overview,
   diaryUrl,
   ledgerUrl,
 }: {
@@ -77,44 +53,26 @@ export function HomeTabletHome({
   weather: WeatherData | null;
   nowIso: string;
   pinnedMemos: Notice[];
-  /** "하고싶은 말" 스티커 전체 목록(최신순) — 이 화면은 그중 최신 1건만 보여준다. */
-  stickers: Notice[];
   workspaceId: string;
   currentUserId: string;
   membersById: Record<string, WorkspaceMemberInfo>;
   commentsByNotice: Record<string, NoticeComment[]>;
-  mealTodaySection: React.ReactNode;
-  scheduleTodaySection: React.ReactNode;
-  fridgeStockSection: React.ReactNode;
-  shoppingSection: React.ReactNode;
+  overview: React.ReactNode;
   diaryUrl?: string;
   ledgerUrl?: string;
 }) {
   const [openMemo, setOpenMemo] = useState<Notice | null>(null);
-
-  const latestNote = stickers[0] ?? null;
-  const noteAuthor = latestNote?.created_by
-    ? membersById[latestNote.created_by]?.display_name ?? "가족"
-    : "가족";
-
-  const leftColumn = (
-    <>
-      <TabletFamilyList familyStatus={familyStatus} />
-      <TabletLatestNote note={latestNote} author={noteAuthor} onOpen={() => latestNote && setOpenMemo(latestNote)} />
-      <PinnedNoticeBanner memos={pinnedMemos} membersById={membersById} onSelect={setOpenMemo} />
-    </>
-  );
 
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto flex max-w-5xl flex-col gap-5 px-2 pb-5 sm:px-4">
         <HomeClockWeather nowIso={nowIso} weather={weather} />
         <AppShortcuts diaryUrl={diaryUrl} ledgerUrl={ledgerUrl} />
-        <div className={`border-y py-4 ${mirror.hairline}`}>
-          <HomeOverview meals={mealTodaySection} schedule={scheduleTodaySection} shopping={shoppingSection} />
+        <div className="flex min-w-0 flex-col gap-2">
+          <TabletFamilyList familyStatus={familyStatus} />
+          <PinnedNoticeBanner memos={pinnedMemos} membersById={membersById} onSelect={setOpenMemo} />
         </div>
-        <div className="flex min-w-0 flex-col gap-2">{leftColumn}</div>
-        {fridgeStockSection}
+        {overview}
       </div>
       <NoticeDetailSheet
         notice={openMemo}
