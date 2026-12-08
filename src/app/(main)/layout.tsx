@@ -16,7 +16,7 @@ export default async function MainLayout({
       <TabletHomeRevealProvider>
         <div className="min-h-screen bg-cream pb-[var(--dock-h)] pt-[var(--app-top-inset)]">
           {children}
-          <DockBar diary={diary} diaryUrl={process.env.FRIDGE_DIARY_URL} fridgeUrl={process.env.FRIDGE_HOME_URL} />
+          <DockBar diary={diary} diaryUrl={process.env.FRIDGE_DIARY_URL} fridgeUrl={process.env.FRIDGE_HOME_URL} ledgerUrl={process.env.FRIDGE_LEDGER_URL} />
         </div>
       </TabletHomeRevealProvider>
     </ShoppingSheetProvider>

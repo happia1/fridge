@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconHome, IconToolsKitchen2, IconCalendar, IconLayoutBoard, IconChecklist, IconNotebook } from "@tabler/icons-react";
+import { IconHome, IconToolsKitchen2, IconCalendar, IconLayoutBoard, IconChecklist, IconNotebook, IconWallet } from "@tabler/icons-react";
 import { mirror } from "@/lib/homeTheme";
 
 const TABS = [
@@ -18,14 +18,15 @@ const DIARY_TABS = [
   { href: "/schedule/diary", label: "다이어리", icon: IconNotebook },
 ];
 
-export function DockBar({ diaryUrl, diary = false, fridgeUrl }: {
+export function DockBar({ diaryUrl, diary = false, fridgeUrl, ledgerUrl }: {
   diaryUrl?: string;
   diary?: boolean;
   fridgeUrl?: string;
+  ledgerUrl?: string;
 }) {
   const pathname = usePathname();
 
-  const tabs = diary ? [...DIARY_TABS, ...(fridgeUrl ? [{ href: fridgeUrl, label: "냉장고", icon: IconHome }] : [])] : TABS;
+  const tabs = diary ? [...DIARY_TABS, ...(fridgeUrl ? [{ href: fridgeUrl, label: "냉장고", icon: IconHome }] : [])] : [...TABS, ...(ledgerUrl ? [{ href: ledgerUrl, label: "조용한 장부", icon: IconWallet }] : [])];
 
   return (
     <nav aria-label={diary ? "느린 달력 탭" : "냉장고 탭"}
