@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 :root {
+  --app-top-inset: env(safe-area-inset-top);
   --background: #141417;
   --foreground: #ffffff;
 
@@ -49,6 +50,12 @@
   --routine-sleep: #6569B3; /* 라이트: #BFC3EA */
   --routine-commute: #B87857; /* 라이트: #EABBA6 */
   --routine-custom: #B35C85; /* 라이트: #EAB0CB */
+}
+
+@media (min-width: 768px) {
+  :root {
+    --app-top-inset: calc(env(safe-area-inset-top) + 8px);
+  }
 }
 
 body {

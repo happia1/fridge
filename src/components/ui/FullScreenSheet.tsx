@@ -37,7 +37,7 @@ export function FullScreenSheet({
       } ${open ? "translate-y-0" : "translate-y-full"}`}
       style={dragY ? { transform: `translateY(${dragY}px)` } : undefined}
     >
-      <div className="flex shrink-0 items-center px-4 pb-4 pt-[calc(1rem+env(safe-area-inset-top))]">
+      <div className="flex shrink-0 items-center px-4 pb-4 pt-[calc(1rem+var(--app-top-inset))]">
         <button onClick={onClose} aria-label="이전으로" className="-m-1 p-1 text-ink">
           <IconArrowLeft size={22} />
         </button>
