@@ -11,7 +11,7 @@ import {
 import { getCurrentWeather } from "@/lib/weather";
 import { getSchedulesForRange, getTodosForRange } from "@/app/(main)/schedule/actions";
 import { getWorkspaceMembers } from "@/lib/members.server";
-import { listHomePhotos } from "@/lib/homePhotos.server";
+import { HomeFridgeStock } from "@/components/home/HomeFridgeStock";
 import { mirror } from "@/lib/homeTheme";
 import { HomeHeader, type FamilyMemberStatus } from "@/components/home/HomeHeader";
 import { type MealSummaryItem } from "@/components/home/MealSummaryCard";
@@ -24,7 +24,7 @@ import { HomeTabletHome } from "@/components/home/HomeTabletHome";
 import { DeviceLayoutSwitch } from "@/components/ui/DeviceLayoutSwitch";
 import { TabPageFrame } from "@/components/ui/TabPageFrame";
 import { ScrollRegion } from "@/components/ui/ScrollRegion";
-import type { NoticeComment, RoutineBlock } from "@/types";
+import type { FridgeItem, NoticeComment, RoutineBlock } from "@/types";
 
 export default async function HomePage() {
   const { supabase, user, workspaceId } = await requireWorkspaceContext();
@@ -40,7 +40,7 @@ export default async function HomePage() {
     { data: shoppingItems },
     { data: stickers },
     { data: pinnedMemoRows },
-    homePhotos,
+    { data: fridgeItems },
     naverEvents,
   ] = await Promise.all([
     getWorkspaceMembers(workspaceId),
@@ -77,11 +77,10 @@ export default async function HomePage() {
       .eq("is_pinned", true)
       .order("created_at", { ascending: false })
       .limit(6),
-    listHomePhotos(workspaceId),
+    supabase.from("fridge_item").select("*").eq("workspace_id", workspaceId).order("created_at", { ascending: false }),
     getNaverEvents(),
   ]);
 
-  const photoUrls = homePhotos.map((photo) => photo.url);
 
   // 작성자/참여자 표시용(meal_participation.user_id, notice.created_by 등 실제 로그인 user 기준):
   // user_id로 키 — managed 멤버는 user_id가 없어 이 맵엔 절대 등장하지 않음(의도된 동작)
@@ -222,6 +221,7 @@ export default async function HomePage() {
     />
   );
   const shoppingSection = <HomeShoppingSection shoppingItems={shoppingItems ?? []} />;
+  const fridgeStockSection = <HomeFridgeStock items={(fridgeItems ?? []) as FridgeItem[]} workspaceId={workspaceId} />;
 
   return (
     <TabPageFrame className={`${mirror.bg} px-4 pt-6 pb-4`}>
@@ -231,8 +231,9 @@ export default async function HomePage() {
             <div className="shrink-0">{headerNode}</div>
             <div className={`my-3 h-px w-full shrink-0 ${mirror.hairlineBg}`} />
             <ScrollRegion>
-              <HomeOverview meals={mealTodaySection} schedule={scheduleTodaySection} shopping={shoppingSection} photoUrls={photoUrls} />
-              <div className={`mt-4 border-t pt-3 ${mirror.hairline}`}>{stickySection}</div>
+              <HomeOverview meals={mealTodaySection} schedule={scheduleTodaySection} shopping={shoppingSection} />
+              <div className={`my-4 border-t pt-3 ${mirror.hairline}`}>{stickySection}</div>
+              {fridgeStockSection}
             </ScrollRegion>
           </div>
         }
@@ -255,7 +256,7 @@ export default async function HomePage() {
               diaryUrl={process.env.FRIDGE_DIARY_URL}
               ledgerUrl={process.env.FRIDGE_LEDGER_URL}
               shoppingSection={shoppingSection}
-              photoUrls={photoUrls}
+              fridgeStockSection={fridgeStockSection}
             />
           </div>
         }

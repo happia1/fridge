@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import type { WeatherData } from "@/lib/weather";
-import { solarToLunar } from "@/lib/lunar";
-import { WEEKDAY_LABEL } from "@/lib/date";
+import { HomeClockWeather } from "@/components/home/HomeClockWeather";
 import { Avatar } from "@/components/ui/Avatar";
 import { AVATAR_SIZE } from "@/lib/uiTokens";
 import { mirror } from "@/lib/homeTheme";
@@ -15,65 +14,6 @@ import { AppShortcuts } from "@/components/home/AppShortcuts";
 import type { FamilyMemberStatus } from "@/components/home/HomeHeader";
 import type { WorkspaceMemberInfo } from "@/lib/members";
 import type { Notice, NoticeComment } from "@/types";
-
-function formatDate(date: Date) {
-  const m = date.getMonth() + 1;
-  const d = date.getDate();
-  return `${m}. ${d}. ${WEEKDAY_LABEL[date.getDay()]}요일`;
-}
-
-function TabletWeather({ weather }: { weather: WeatherData | null }) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex items-baseline gap-1.5">
-        {/* 특대(시계·온도)는 이미 커서 전역 1.2배가 아니라 1.1배만 적용 */}
-        <span className={`text-[42px] font-light leading-none ${mirror.primary}`}>
-          {weather ? `${weather.tempC}°` : "-°"}
-        </span>
-        {weather && <span className="text-[22px] leading-none">{weather.icon}</span>}
-      </div>
-      {weather && (
-        <span className={`text-[14px] ${mirror.muted}`}>
-          {weather.description}
-          {weather.tempMinC !== null && weather.tempMaxC !== null
-            ? ` · 최저 ${weather.tempMinC}° 최고 ${weather.tempMaxC}°`
-            : ""}
-        </span>
-      )}
-      <span className={`text-[12px] ${mirror.muted}`}>{weather ? weather.location : "서울 강동구"}</span>
-    </div>
-  );
-}
-
-function TabletClock({ nowIso }: { nowIso: string }) {
-  const [now, setNow] = useState(() => new Date(nowIso));
-
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 30_000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const hours = now.getHours();
-  const period = hours < 12 ? "AM" : "PM";
-  const hour12 = hours % 12 === 0 ? 12 : hours % 12;
-  const lunar = solarToLunar(now);
-
-  return (
-    <div className="flex flex-col items-start gap-2">
-      <p className="leading-none">
-        <span className={`mr-1.5 text-[17px] font-normal ${mirror.secondary}`}>{period}</span>
-        {/* 특대(시계) — 1.1배만 */}
-        <span className={`text-[59px] font-light tracking-tight ${mirror.primary}`}>
-          {hour12}:{String(now.getMinutes()).padStart(2, "0")}
-        </span>
-      </p>
-      <span className={`text-[16px] tracking-wide ${mirror.secondary}`}>
-        {formatDate(now)}
-        {lunar && <span className={mirror.muted}> · 음력 {lunar.month}.{lunar.day}</span>}
-      </span>
-    </div>
-  );
-}
 
 function TabletFamilyList({ familyStatus }: { familyStatus: FamilyMemberStatus[] }) {
   if (familyStatus.length === 0) return null;
@@ -128,7 +68,7 @@ export function HomeTabletHome({
   commentsByNotice,
   mealTodaySection,
   scheduleTodaySection,
-  photoUrls,
+  fridgeStockSection,
   shoppingSection,
   diaryUrl,
   ledgerUrl,
@@ -145,7 +85,7 @@ export function HomeTabletHome({
   commentsByNotice: Record<string, NoticeComment[]>;
   mealTodaySection: React.ReactNode;
   scheduleTodaySection: React.ReactNode;
-  photoUrls: string[];
+  fridgeStockSection: React.ReactNode;
   shoppingSection: React.ReactNode;
   diaryUrl?: string;
   ledgerUrl?: string;
@@ -168,15 +108,13 @@ export function HomeTabletHome({
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto flex max-w-5xl flex-col gap-5 px-2 pb-5 sm:px-4 [&_[data-section-label]]:text-sm [&_[data-section-label]]:text-ink">
-        <header className="flex items-start justify-between gap-4">
-          <TabletClock nowIso={nowIso} />
-          <TabletWeather weather={weather} />
-        </header>
+        <HomeClockWeather nowIso={nowIso} weather={weather} />
         <AppShortcuts diaryUrl={diaryUrl} ledgerUrl={ledgerUrl} />
         <div className={`border-y py-4 ${mirror.hairline}`}>
-          <HomeOverview meals={mealTodaySection} schedule={scheduleTodaySection} shopping={shoppingSection} photoUrls={photoUrls} />
+          <HomeOverview meals={mealTodaySection} schedule={scheduleTodaySection} shopping={shoppingSection} />
         </div>
         <div className="flex min-w-0 flex-col gap-2">{leftColumn}</div>
+        {fridgeStockSection}
       </div>
       <NoticeDetailSheet
         notice={openMemo}

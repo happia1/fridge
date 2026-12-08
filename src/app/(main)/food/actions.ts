@@ -296,6 +296,7 @@ export async function addFridgeItem(
 
   if (error) throw new Error(error.message);
 
+  revalidatePath("/home");
   // 태블릿 식탁 탭도 냉장고 재고를 보여주므로(FoodTabletHome) 그쪽도 함께 무효화.
   revalidatePath("/food/add");
   revalidatePath("/food");
@@ -305,6 +306,7 @@ export async function deleteFridgeItem(itemId: string) {
   const supabase = await createClient();
   const { error } = await supabase.from("fridge_item").delete().eq("id", itemId);
   if (error) throw new Error(error.message);
+  revalidatePath("/home");
   revalidatePath("/food/add");
   revalidatePath("/food");
 }
