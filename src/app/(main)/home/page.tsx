@@ -13,14 +13,13 @@ import { getSchedulesForRange, getTodosForRange } from "@/app/(main)/schedule/ac
 import { getWorkspaceMembers } from "@/lib/members.server";
 import { listHomePhotos } from "@/lib/homePhotos.server";
 import { mirror } from "@/lib/homeTheme";
-import { resolveHomeLayout } from "@/lib/homeLayout";
 import { HomeHeader, type FamilyMemberStatus } from "@/components/home/HomeHeader";
 import { type MealSummaryItem } from "@/components/home/MealSummaryCard";
 import { HomeMealSection } from "@/components/home/HomeMealSection";
 import { HomeTodaySection } from "@/components/home/HomeTodaySection";
 import { HomeStickySection } from "@/components/home/HomeStickySection";
 import { HomeShoppingSection } from "@/components/home/HomeShoppingSection";
-import { HomeSections } from "@/components/home/HomeSections";
+import { HomeOverview } from "@/components/home/HomeOverview";
 import { HomeTabletHome } from "@/components/home/HomeTabletHome";
 import { DeviceLayoutSwitch } from "@/components/ui/DeviceLayoutSwitch";
 import { TabPageFrame } from "@/components/ui/TabPageFrame";
@@ -41,7 +40,6 @@ export default async function HomePage() {
     { data: shoppingItems },
     { data: stickers },
     { data: pinnedMemoRows },
-    { data: myUserRow },
     homePhotos,
     naverEvents,
   ] = await Promise.all([
@@ -79,14 +77,11 @@ export default async function HomePage() {
       .eq("is_pinned", true)
       .order("created_at", { ascending: false })
       .limit(6),
-    supabase.from("users").select("home_layout").eq("id", user.id).single(),
-    // 태블릿 홈 중앙 포토 프레임용 — 모바일 레이아웃은 안 쓰지만, list() 자체가 가벼운
-    // Storage 호출이라 뷰 종류를 가리지 않고 그냥 함께 조회한다(분기 복잡도 줄이기).
     listHomePhotos(workspaceId),
     getNaverEvents(),
   ]);
 
-  const homeSectionOrder = resolveHomeLayout(myUserRow?.home_layout);
+  const photoUrls = homePhotos.map((photo) => photo.url);
 
   // 작성자/참여자 표시용(meal_participation.user_id, notice.created_by 등 실제 로그인 user 기준):
   // user_id로 키 — managed 멤버는 user_id가 없어 이 맵엔 절대 등장하지 않음(의도된 동작)
@@ -232,24 +227,12 @@ export default async function HomePage() {
     <TabPageFrame className={`${mirror.bg} px-4 pt-6 pb-4`}>
       <DeviceLayoutSwitch
         mobile={
-          // 모바일: 위젯처럼 길게 눌러 순서를 바꿀 수 있는 4개 독립 섹션(끼니/오늘/하고싶은말/
-          // 장바구니). 한 화면(100dvh - 독바 높이)에 고정 — 헤더/헤어라인은 고정 높이, 위젯
-          // 그리드 영역만 남은 높이를 차지하고 넘치면 그 영역 안에서만 스크롤
-          // (overflow-y-auto), 페이지 자체는 스크롤 없음. 폰 가로일 땐 ScrollRegion이 이
-          // 내부 스크롤 상자를 풀어 페이지 전체가 자연 스크롤된다.
           <div className="flex min-h-0 flex-1 flex-col">
             <div className="shrink-0">{headerNode}</div>
             <div className={`my-3 h-px w-full shrink-0 ${mirror.hairlineBg}`} />
             <ScrollRegion>
-              <HomeSections
-                initialOrder={homeSectionOrder}
-                sections={{
-                  mealToday: mealTodaySection,
-                  scheduleToday: scheduleTodaySection,
-                  sticky: stickySection,
-                  shopping: shoppingSection,
-                }}
-              />
+              <HomeOverview meals={mealTodaySection} schedule={scheduleTodaySection} shopping={shoppingSection} photoUrls={photoUrls} />
+              <div className={`mt-4 border-t pt-3 ${mirror.hairline}`}>{stickySection}</div>
             </ScrollRegion>
           </div>
         }
@@ -272,7 +255,7 @@ export default async function HomePage() {
               diaryUrl={process.env.FRIDGE_DIARY_URL}
               ledgerUrl={process.env.FRIDGE_LEDGER_URL}
               shoppingSection={shoppingSection}
-              photoUrls={homePhotos.map((p) => p.url)}
+              photoUrls={photoUrls}
             />
           </div>
         }

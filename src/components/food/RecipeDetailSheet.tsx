@@ -193,7 +193,15 @@ export function RecipeDetailSheet({
 
           {!!recipe.notion?.measuredIngredients?.length && (
             <div className="rounded-xl bg-cream p-3">
-              <h3 className="mb-2 text-sm font-semibold text-ink">원문 재료 분량</h3>
+              <h3 className="mb-2 text-sm font-semibold text-ink">
+                {recipe.notion.quantitySource?.related ? "참고 레시피 재료 분량" : "원문 재료 분량"}
+              </h3>
+              {recipe.notion.quantitySource && (
+                <p className="mb-2 text-sm text-stone">
+                  {recipe.notion.quantitySource.servings && <span>{recipe.notion.quantitySource.servings} · </span>}
+                  <a href={recipe.notion.quantitySource.url} target="_blank" rel="noreferrer" className="underline">분량 출처 보기</a>
+                </p>
+              )}
               <ul className="list-disc space-y-1 pl-5 text-sm text-ink">
                 {recipe.notion.measuredIngredients.map((ingredient) => <li key={ingredient}>{ingredient}</li>)}
               </ul>

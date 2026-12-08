@@ -55,7 +55,7 @@ export function HomePhotoFrame({ photoUrls }: { photoUrls: string[] }) {
         key={current}
         src={current}
         alt=""
-        className="h-full w-full object-cover"
+        className="h-full w-full object-contain"
         style={{
           animation: "photo-fade-in 700ms ease",
         }}

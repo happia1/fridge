@@ -9,6 +9,7 @@ import { ImageCropSheet, type CropRatioOption } from "@/components/ui/ImageCropS
 import { MAX_HOME_PHOTOS, type HomePhoto } from "@/lib/homePhotos";
 
 const HOME_PHOTO_RATIOS: CropRatioOption[] = [
+  { label: "원본", value: null },
   { label: "1:1", value: 1 },
   { label: "4:3", value: 4 / 3 },
   { label: "16:9", value: 16 / 9 },
@@ -71,7 +72,7 @@ export function HomePhotoManager({ initialPhotos }: { initialPhotos: HomePhoto[]
   return (
     <div className="flex flex-col gap-3">
       <p className="text-[14px] text-stone">
-        태블릿 홈에서 무작위 순서로 돌아가며 나와요 ({photos.length}/{MAX_HOME_PHOTOS})
+        홈에서 무작위 순서로 돌아가며 나와요 ({photos.length}/{MAX_HOME_PHOTOS})
       </p>
       <div className="grid grid-cols-4 gap-2">
         {photos.map((photo) => (

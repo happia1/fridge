@@ -7,7 +7,7 @@ const OUTPUT_LONG_SIDE = 1080;
 const JPEG_QUALITY = 0.9;
 const MAX_USER_SCALE = 4;
 
-export type CropRatioOption = { label: string; value: number };
+export type CropRatioOption = { label: string; value: number | null };
 
 type Offset = { x: number; y: number };
 
@@ -48,7 +48,10 @@ export function ImageCropSheet({
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const pinchStart = useRef<{ distance: number; scale: number } | null>(null);
 
-  const aspect = shape === "circle" ? 1 : ratioOptions?.[ratioIndex]?.value ?? 1;
+  const ratio = ratioOptions?.[ratioIndex]?.value;
+  const aspect = shape === "circle" ? 1
+    : ratio === null && naturalSize.height ? naturalSize.width / naturalSize.height
+    : ratio ?? 1;
 
   // 파일이 바뀔 때마다 새 object URL을 만들고, 편집 상태(줌/오프셋)를 초기화한다.
   useEffect(() => {
@@ -73,7 +76,7 @@ export function ImageCropSheet({
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [open]);
+  }, [open, objectUrl]);
 
   const frame = useMemo(() => {
     if (!stageSize.width || !stageSize.height) return { width: 0, height: 0 };
@@ -170,7 +173,7 @@ export function ImageCropSheet({
 
   const handleConfirm = () => {
     const img = imgRef.current;
-    if (!img || !naturalSize.width) return;
+    if (!img || !naturalSize.width || !frame.width) return;
 
     const relX = displayWidth / 2 - frame.width / 2 - offset.x;
     const relY = displayHeight / 2 - frame.height / 2 - offset.y;

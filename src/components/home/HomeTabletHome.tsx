@@ -10,7 +10,7 @@ import { AVATAR_SIZE } from "@/lib/uiTokens";
 import { mirror } from "@/lib/homeTheme";
 import { NoticeDetailSheet } from "@/components/board/NoticeDetailSheet";
 import { PinnedNoticeBanner } from "@/components/home/PinnedNoticeBanner";
-import { HomePhotoFrame } from "@/components/home/HomePhotoFrame";
+import { HomeOverview } from "@/components/home/HomeOverview";
 import { AppShortcuts } from "@/components/home/AppShortcuts";
 import type { FamilyMemberStatus } from "@/components/home/HomeHeader";
 import type { WorkspaceMemberInfo } from "@/lib/members";
@@ -173,25 +173,10 @@ export function HomeTabletHome({
           <TabletWeather weather={weather} />
         </header>
         <AppShortcuts diaryUrl={diaryUrl} ledgerUrl={ledgerUrl} />
-        <div className={`grid grid-cols-2 gap-4 border-y py-4 sm:gap-8 ${mirror.hairline}`}>
-          <div className="min-w-0">{mealTodaySection}</div>
-          <div className="min-w-0">{scheduleTodaySection}</div>
+        <div className={`border-y py-4 ${mirror.hairline}`}>
+          <HomeOverview meals={mealTodaySection} schedule={scheduleTodaySection} shopping={shoppingSection} photoUrls={photoUrls} />
         </div>
-        <div className="grid grid-cols-2 items-start gap-4 sm:gap-8">
-          <div className="min-w-0">
-            {photoUrls.length ? (
-              <div className="h-36 overflow-hidden rounded-xl sm:h-44">
-                <HomePhotoFrame photoUrls={photoUrls} />
-              </div>
-            ) : (
-              <Link href="/settings" className={`inline-flex min-h-11 items-center text-sm ${mirror.secondary}`}>
-                가족 사진 추가
-              </Link>
-            )}
-          </div>
-          <div className="flex min-w-0 flex-col gap-2">{leftColumn}</div>
-        </div>
-        <div className={`border-t pt-4 ${mirror.hairline}`}>{shoppingSection}</div>
+        <div className="flex min-w-0 flex-col gap-2">{leftColumn}</div>
       </div>
       <NoticeDetailSheet
         notice={openMemo}
