@@ -227,7 +227,7 @@ export function ShoppingListPanel({ workspaceId }: { workspaceId: string }) {
         </button>
       </div>
 
-      <div className="flex flex-col divide-y divide-border-light">
+      <div className="flex flex-col">
         {active.length === 0 && <p className="text-sm text-[var(--text-muted)]">장바구니가 비어있어요</p>}
         {active.map((item) => (
           <ShoppingItemRow
@@ -239,7 +239,7 @@ export function ShoppingListPanel({ workspaceId }: { workspaceId: string }) {
         ))}
       </div>
 
-      <div className="flex flex-col gap-3 border-t border-border-light pt-3">
+      <div className="flex flex-col gap-3 pt-3">
         {!groceryFlowOpen ? (
           <button
             disabled={checked.length === 0}

@@ -16,8 +16,8 @@ export function HomeOverview({
   return (
     <div className="grid gap-x-6 gap-y-2 min-[520px]:auto-rows-fr min-[520px]:grid-cols-2 [&_[data-section-label]]:text-base [&_[data-section-label]]:font-medium [&_[data-section-label]]:tracking-[-0.015em] [&_[data-section-label]]:text-ink">
       <div className={panel}>{meals}</div>
-      <div className={panel}>{shopping}</div>
-      <div className={`${panel} min-[520px]:col-start-2 min-[520px]:row-start-2`}>{schedule}</div>
+      <div className={panel}>{schedule}</div>
+      <div className={`${panel} min-[520px]:col-start-2 min-[520px]:row-start-2`}>{shopping}</div>
       <div className={`${panel} min-[520px]:col-start-1 min-[520px]:row-start-2`}>{notes}</div>
     </div>
   );
