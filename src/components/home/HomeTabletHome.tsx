@@ -17,7 +17,7 @@ import type { Notice, NoticeComment } from "@/types";
 function TabletFamilyList({ familyStatus }: { familyStatus: FamilyMemberStatus[] }) {
   if (familyStatus.length === 0) return null;
   return (
-    <div className={`flex flex-col gap-1.5 pb-1`}>
+    <div aria-label="가족 상태" className="flex flex-col gap-1.5">
       <span className={mirror.label}>가족</span>
       {familyStatus.map((m) => (
         <Link key={m.id} href={m.routineUrl ?? `/schedule?view=day&member=${m.id}`} className="flex items-center gap-2 py-0.5">
@@ -67,11 +67,9 @@ export function HomeTabletHome({
     <div>
       <div className="mx-auto flex max-w-5xl flex-col gap-5 px-2 pb-5 sm:px-4">
         <HomeClockWeather nowIso={nowIso} weather={weather} />
+        <TabletFamilyList familyStatus={familyStatus} />
         <AppShortcuts diaryUrl={diaryUrl} ledgerUrl={ledgerUrl} />
-        <div className="flex min-w-0 flex-col gap-2">
-          <TabletFamilyList familyStatus={familyStatus} />
-          <PinnedNoticeBanner memos={pinnedMemos} membersById={membersById} onSelect={setOpenMemo} />
-        </div>
+        <PinnedNoticeBanner memos={pinnedMemos} membersById={membersById} onSelect={setOpenMemo} />
         {overview}
       </div>
       <NoticeDetailSheet

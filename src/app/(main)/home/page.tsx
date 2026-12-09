@@ -149,34 +149,36 @@ export default async function HomePage() {
   // 그 경우 기본 상태("쉬는 중")로 표시된다 — 의도된 프라이버시 동작.
   // 오늘 요일 블록에서 못 찾으면(새벽 시간대 등) 어제 요일의 overnight 블록이 지금까지
   // 이어지고 있는지 한 번 더 확인한다.
-  const familyStatus: FamilyMemberStatus[] = members.map((m) => {
-    const block = m.routine_enabled
-      ? getCurrentBlock(routineByMember[m.id] ?? [], today) ??
-        getCarriedOvernightBlock(yesterdayRoutineByMember[m.id] ?? [], today)
-      : null;
-    const routineUrl = m.user_id === user.id && process.env.FRIDGE_DIARY_URL
-      ? new URL("/schedule/routine", process.env.FRIDGE_DIARY_URL).href
-      : undefined;
+  const familyStatus: FamilyMemberStatus[] = [...members]
+    .sort((a, b) => Number(b.user_id === user.id) - Number(a.user_id === user.id))
+    .map((m) => {
+      const block = m.routine_enabled
+        ? getCurrentBlock(routineByMember[m.id] ?? [], today) ??
+          getCarriedOvernightBlock(yesterdayRoutineByMember[m.id] ?? [], today)
+        : null;
+      const routineUrl = m.user_id === user.id && process.env.FRIDGE_DIARY_URL
+        ? new URL("/schedule/routine", process.env.FRIDGE_DIARY_URL).href
+        : undefined;
 
-    let statusText = "쉬는 중";
-    let emoji = DEFAULT_STATUS_EMOJI;
+      let statusText = "쉬는 중";
+      let emoji = DEFAULT_STATUS_EMOJI;
 
-    if (block) {
-      statusText = block.label;
-      emoji = STATUS_EMOJI[block.status] ?? DEFAULT_STATUS_EMOJI;
-    }
+      if (block) {
+        statusText = block.label;
+        emoji = STATUS_EMOJI[block.status] ?? DEFAULT_STATUS_EMOJI;
+      }
 
-    return {
-      id: m.id,
-      display_name: m.display_name,
-      avatar_color: m.avatar_color,
-      avatar_text_color: m.avatar_text_color,
-      avatar_image_url: m.avatar_image_url,
-      emoji,
-      statusText,
-      routineUrl,
-    };
-  });
+      return {
+        id: m.id,
+        display_name: m.display_name,
+        avatar_color: m.avatar_color,
+        avatar_text_color: m.avatar_text_color,
+        avatar_image_url: m.avatar_image_url,
+        emoji,
+        statusText,
+        routineUrl,
+      };
+    });
 
   const memberOptions = members.map((m) => ({
     id: m.id,

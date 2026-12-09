@@ -55,34 +55,33 @@ export function HomeHeader({
   return (
     <div className="flex flex-col gap-3">
       <HomeClockWeather nowIso={nowIso} weather={weather} />
-      <div className="flex items-center justify-end gap-3">
-        <Link href="/notifications" aria-label="알림">
+      <div className="flex min-w-0 items-center justify-between gap-3">
+        <div aria-label="가족 상태" className="scrollbar-hide flex min-w-0 flex-1 items-center gap-4 overflow-x-auto">
+          {familyStatus.map((m) => (
+            <Link
+              key={m.id}
+              href={m.routineUrl ?? `/schedule?view=day&member=${m.id}`}
+              className="flex shrink-0 items-center gap-1.5"
+            >
+              <Avatar
+                name={m.display_name}
+                color={m.avatar_color}
+                textColor={m.avatar_text_color}
+                imageUrl={m.avatar_image_url}
+                size={AVATAR_SIZE.mirror}
+              />
+              <span className={`whitespace-nowrap text-[14px] ${mirror.secondary}`}>
+                {m.display_name} {m.statusText}
+              </span>
+            </Link>
+          ))}
+        </div>
+        <Link href="/notifications" aria-label="알림" className="grid size-11 shrink-0 place-items-center">
           <IconBell size={20} className={mirror.secondary} />
         </Link>
       </div>
 
       <AppShortcuts diaryUrl={diaryUrl} ledgerUrl={ledgerUrl} />
-
-      <div className="scrollbar-hide flex items-center gap-4 overflow-x-auto">
-        {familyStatus.map((m) => (
-          <Link
-            key={m.id}
-            href={m.routineUrl ?? `/schedule?view=day&member=${m.id}`}
-            className="flex shrink-0 items-center gap-1.5"
-          >
-            <Avatar
-              name={m.display_name}
-              color={m.avatar_color}
-              textColor={m.avatar_text_color}
-              imageUrl={m.avatar_image_url}
-              size={AVATAR_SIZE.mirror}
-            />
-            <span className={`whitespace-nowrap text-[14px] ${mirror.secondary}`}>
-              {m.display_name} {m.statusText}
-            </span>
-          </Link>
-        ))}
-      </div>
 
       <PinnedNoticeBanner memos={pinnedMemos} membersById={membersById} onSelect={setOpenMemo} />
 

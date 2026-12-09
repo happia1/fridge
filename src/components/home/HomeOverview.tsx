@@ -11,18 +11,14 @@ export function HomeOverview({
   shopping: ReactNode;
   notes: ReactNode;
 }) {
-  const panel = `min-w-0 border-t border-border-light py-3`;
+  const panel = "min-h-40 min-w-0 border-t border-border-light py-3";
 
   return (
-    <div className="grid items-start gap-x-6 gap-y-1 min-[520px]:grid-cols-[1.12fr_1fr] [&_[data-section-label]]:text-base [&_[data-section-label]]:font-medium [&_[data-section-label]]:tracking-[-0.015em] [&_[data-section-label]]:text-ink">
-      <div className="contents min-[520px]:flex min-[520px]:min-w-0 min-[520px]:flex-col min-[520px]:gap-1">
-        <div className={panel}>{meals}</div>
-        <div className={`order-last min-[520px]:order-none ${panel}`}>{notes}</div>
-      </div>
-      <div className="flex min-w-0 flex-col gap-1">
-        <div className={panel}>{shopping}</div>
-        <div className={panel}>{schedule}</div>
-      </div>
+    <div className="grid auto-rows-fr gap-x-6 gap-y-2 min-[520px]:grid-cols-2 [&_[data-section-label]]:text-base [&_[data-section-label]]:font-medium [&_[data-section-label]]:tracking-[-0.015em] [&_[data-section-label]]:text-ink">
+      <div className={panel}>{meals}</div>
+      <div className={panel}>{shopping}</div>
+      <div className={`${panel} min-[520px]:col-start-2 min-[520px]:row-start-2`}>{schedule}</div>
+      <div className={`${panel} min-[520px]:col-start-1 min-[520px]:row-start-2`}>{notes}</div>
     </div>
   );
 }
