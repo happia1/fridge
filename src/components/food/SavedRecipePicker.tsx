@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { IconHeart, IconHeartFilled, IconPlus, IconToolsKitchen2 } from "@tabler/icons-react";
+import { IconHeart, IconHeartFilled, IconPlus } from "@tabler/icons-react";
 import { getSavedRecipes, setSavedRecipeFavorite } from "@/app/(main)/food/actions";
 import { useToast } from "@/components/ui/Toast";
+import { MenuCardPreview } from "./MenuCardPreview";
 import CarouselCards from "@/components/ui/carousel-cards";
 import CollapsingCards from "@/components/ui/cue-collapsing-cards-accordion";
 import { RecipeDetailSheet } from "@/components/food/RecipeDetailSheet";
@@ -117,13 +118,7 @@ export function SavedRecipePicker({ onFillFromRecipe }: { onFillFromRecipe: (rec
               <span className="pointer-events-none absolute left-1.5 right-12 top-1.5 z-10 w-fit max-w-[calc(100%-3.5rem)] truncate rounded-md bg-cream px-2 py-1 text-xs font-medium text-ink">
                 {style}
               </span>
-              <span className="flex h-[76px] sm:h-24 w-full items-center justify-center overflow-hidden bg-cream text-stone">
-                {recipe.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={recipe.image} alt="" loading="lazy" className="h-full w-full object-cover" />
-                ) : <IconToolsKitchen2 size={24} aria-hidden />}
-              </span>
-              <span className="line-clamp-2 break-keep px-3 py-2 text-sm font-semibold [overflow-wrap:anywhere]">{recipe.name}</span>
+              <MenuCardPreview name={recipe.name} image={recipe.image} />
             </button>
             <button
               type="button"

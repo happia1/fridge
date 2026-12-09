@@ -1,5 +1,7 @@
 "use server";
 
+import { youtubeThumbnailUrl } from "@/lib/youtube";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -352,26 +354,37 @@ export async function getMealTrackingDayCount(workspaceId: string): Promise<numb
  * 단위) 기준 등장 횟수를 집계해 상위 `limit`개를 빈도순으로 반환한다. `getFrequentMenus`
  * (mealUtils.ts)는 최근 200건 샘플로만 계산하는 가벼운 버전이라 이 위젯처럼 "그동안 등록된
  * 메뉴 전체" 기준이 필요할 땐 대신 이 서버 액션을 쓴다. */
-export async function getTopFrequentMenus(workspaceId: string, limit = 20): Promise<string[]> {
+export async function getTopFrequentMenus(workspaceId: string, limit = 20): Promise<{ name: string; image: string | null }[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("meal")
-    .select("main_menu")
+    .select("main_menu, image_url, video_id")
     .eq("workspace_id", workspaceId);
 
   if (error) throw new Error(error.message);
 
   const counts = new Map<string, number>();
-  for (const row of (data ?? []) as { main_menu: string }[]) {
+  const photos = new Map<string, string>();
+  for (const row of data ?? []) {
     for (const menu of row.main_menu.split(",").map((s: string) => s.trim()).filter(Boolean)) {
+      const photo = row.image_url || (row.video_id && youtubeThumbnailUrl(row.video_id));
+      if (photo && !photos.has(menu)) photos.set(menu, photo);
       counts.set(menu, (counts.get(menu) ?? 0) + 1);
     }
   }
 
-  return Array.from(counts.entries())
+  const ranked = Array.from(counts.entries())
     .sort((a, b) => b[1] - a[1])
     .slice(0, limit)
     .map(([menu]) => menu);
+  if (ranked.length) {
+    const { data: recipes } = await supabase.from("recipe_note")
+      .select("title, image:data->>image").eq("workspace_id", workspaceId).in("title", ranked);
+    for (const recipe of recipes ?? []) {
+      if (recipe.image && !photos.has(recipe.title)) photos.set(recipe.title, recipe.image);
+    }
+  }
+  return ranked.map((name) => ({ name, image: photos.get(name) ?? null }));
 }
 
 /** "끼니 추가"의 "최근 먹은 메뉴" 칩 목록용 — 최근 `days`일(오늘 포함)간 등록된 끼니를
