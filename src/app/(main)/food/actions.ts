@@ -15,17 +15,38 @@ const RECIPE_NOTE_SOURCE = "foodsafety";
 // "최근 본 레시피"는 이 개수를 넘어가면 오래된 것부터 정리한다(즐겨찾기는 예외 — 안 지움).
 const MAX_RECENT_RECIPES = 30;
 
-export async function getSavedRecipes(): Promise<NormalizedRecipe[]> {
+export async function getSavedRecipes(): Promise<(NormalizedRecipe & { isFavorite: boolean })[]> {
   const { supabase, workspaceId } = await requireWorkspaceContext();
   const { data, error } = await supabase
     .from("recipe_note")
-    .select("data")
+    .select("data, is_favorite")
     .eq("workspace_id", workspaceId)
     .in("source", ["notion", "korean"])
     .order("title");
 
   if (error) throw new Error(error.message);
-  return (data ?? []).map((row) => row.data as NormalizedRecipe);
+  return (data ?? []).map((row) => ({
+    ...(row.data as NormalizedRecipe),
+    isFavorite: row.is_favorite,
+  }));
+}
+
+export async function setSavedRecipeFavorite(source: "korean" | "notion", id: string, favorite: boolean) {
+  if ((source !== "korean" && source !== "notion") || typeof id !== "string" || !id || typeof favorite !== "boolean") {
+    throw new Error("Invalid recipe favorite");
+  }
+  const { supabase, workspaceId } = await requireWorkspaceContext();
+  const { data, error } = await supabase
+    .from("recipe_note")
+    .update({ is_favorite: favorite })
+    .eq("workspace_id", workspaceId)
+    .eq("source", source)
+    .eq("external_id", id)
+    .select("is_favorite")
+    .single();
+
+  if (error) throw new Error(error.message);
+  return data.is_favorite;
 }
 
 export interface MealInput {

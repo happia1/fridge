@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { IconPlus, IconToolsKitchen2 } from "@tabler/icons-react";
-import { getSavedRecipes } from "@/app/(main)/food/actions";
+import { IconHeart, IconHeartFilled, IconPlus, IconToolsKitchen2 } from "@tabler/icons-react";
+import { getSavedRecipes, setSavedRecipeFavorite } from "@/app/(main)/food/actions";
+import { useToast } from "@/components/ui/Toast";
 import CarouselCards from "@/components/ui/carousel-cards";
 import { RecipeDetailSheet } from "@/components/food/RecipeDetailSheet";
 import type { NormalizedRecipe } from "@/lib/foodSafetyRecipe";
@@ -23,7 +24,9 @@ const hiddenFilters = ["credit", "course", "favorite", "prep"];
 const filters = searchableFilters.filter(({ key }) => !hiddenFilters.includes(key));
 
 export function SavedRecipePicker({ onFillFromRecipe }: { onFillFromRecipe: (recipe: NormalizedRecipe) => void }) {
-  const [recipes, setRecipes] = useState<NormalizedRecipe[] | null>(null);
+  const { showToast } = useToast();
+  const [recipes, setRecipes] = useState<Awaited<ReturnType<typeof getSavedRecipes>> | null>(null);
+  const [pendingFavorite, setPendingFavorite] = useState<string | null>(null);
   const [error, setError] = useState(false);
   const [query, setQuery] = useState("");
   const [values, setValues] = useState<Partial<Record<(typeof filters)[number]["key"], string>>>({});
@@ -43,13 +46,31 @@ export function SavedRecipePicker({ onFillFromRecipe }: { onFillFromRecipe: (rec
     void loadRecipes();
   }, [loadRecipes]);
 
+  const changeFavorite = async (recipe: Awaited<ReturnType<typeof getSavedRecipes>>[number]) => {
+    if (pendingFavorite !== null) return;
+    const source = recipe.korean ? "korean" : "notion";
+    setPendingFavorite(`${source}:${recipe.id}`);
+    try {
+      const isFavorite = await setSavedRecipeFavorite(source, recipe.id, !recipe.isFavorite);
+      setRecipes((current) => current?.map((item) =>
+        item.id === recipe.id && Boolean(item.korean) === Boolean(recipe.korean)
+          ? { ...item, isFavorite }
+          : item
+      ) ?? null);
+    } catch {
+      showToast("즐겨찾기를 저장하지 못했어요. 다시 시도해 주세요.");
+    } finally {
+      setPendingFavorite(null);
+    }
+  };
+
   const term = query.trim().toLowerCase();
   const results = recipes?.filter((recipe) =>
     filters.every(({ key, values: options }) => !values[key] || options(recipe).includes(values[key]!)) &&
     [recipe.name, ...recipe.ingredients, ...(recipe.notion?.linkedIngredients ?? []),
       ...searchableFilters.flatMap(({ values: options }) => options(recipe))]
       .some((value) => value.toLowerCase().includes(term))
-  );
+  ).sort((a, b) => Number(b.isFavorite) - Number(a.isFavorite));
 
   return (
     <div className="flex min-w-0 flex-col gap-3">
@@ -101,34 +122,49 @@ export function SavedRecipePicker({ onFillFromRecipe }: { onFillFromRecipe: (rec
         <div>
           <CarouselCards key={JSON.stringify([term, values])} count={Math.min(results.length, limit)}>
             {results.slice(0, limit).map((recipe) => {
-              const summary = [
-                ...(recipe.notion?.courses ?? recipe.korean?.tags.slice(1, 2) ?? []),
-                ...(recipe.notion?.totalMinutes != null ? [`${recipe.notion.totalMinutes}분`] : []),
-                ...(recipe.korean ? [`${recipe.korean.kcal} kcal`] : []),
-              ].join(" · ");
+              const style = recipe.korean
+                ? ["한식", ...recipe.korean.tags.slice(1, 2)].join(" · ")
+                : recipe.notion?.cuisines?.join(" · ") || recipe.notion?.courses?.[0] || "스타일 미등록";
+              const minutes = recipe.notion?.totalMinutes;
+              const Heart = recipe.isFavorite ? IconHeartFilled : IconHeart;
               return (
-                <li key={`${recipe.korean ? "korean" : "notion"}:${recipe.id}`} className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-border-light bg-surface focus-within:border-honey hover:border-stone">
-                  <button type="button" onClick={() => setSelected(recipe)} className="flex flex-1 flex-col text-left text-ink focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-honey">
+                <li key={`${recipe.korean ? "korean" : "notion"}:${recipe.id}`} className="relative flex min-w-0 flex-col overflow-hidden rounded-xl border border-border-light bg-surface focus-within:border-honey">
+                  <button type="button" onClick={() => setSelected(recipe)} className="flex w-full flex-1 flex-col text-left text-ink focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-honey">
+                    <span className="pointer-events-none absolute left-2 right-14 top-2 z-10 w-fit max-w-[calc(100%-4rem)] truncate rounded-md bg-cream px-2 py-1 text-xs font-medium text-ink">
+                      {style}
+                    </span>
                     <span className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden bg-cream text-stone">
                       {recipe.image ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={recipe.image} alt="" loading="lazy" className="h-full w-full object-cover" />
                       ) : <IconToolsKitchen2 size={24} aria-hidden />}
                     </span>
-                    <span className="flex flex-col gap-1 px-3 py-2">
-                      <span className="line-clamp-2 break-keep [overflow-wrap:anywhere] text-sm font-semibold">{recipe.name}</span>
-                      {summary && <span className="line-clamp-2 text-xs tabular-nums text-stone">{summary}</span>}
-                    </span>
+                    <span className="line-clamp-2 break-keep px-3 py-2 text-sm font-semibold [overflow-wrap:anywhere]">{recipe.name}</span>
                   </button>
                   <button
                     type="button"
-                    onClick={() => onFillFromRecipe(recipe)}
-                    aria-label={`${recipe.name}, 이 끼니에 넣기`}
-                    className="flex min-h-11 items-center gap-1 border-t border-border-light px-3 text-xs font-medium text-ink hover:bg-cream focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-honey"
+                    onClick={() => void changeFavorite(recipe)}
+                    aria-label={`${recipe.name} 즐겨찾기`}
+                    aria-pressed={recipe.isFavorite}
+                    aria-disabled={pendingFavorite !== null}
+                    className={`absolute right-2 top-2 z-10 grid size-11 place-items-center rounded-full bg-cream focus-visible:outline focus-visible:outline-2 focus-visible:outline-honey ${recipe.isFavorite ? "text-honey" : "text-ink"}`}
                   >
-                    <IconPlus size={14} aria-hidden />
-                    끼니에 넣기
+                    <Heart size={18} aria-hidden />
                   </button>
+                  <div className="flex items-center justify-between gap-1 border-t border-border-light px-3">
+                    <span className="text-xs tabular-nums text-stone">
+                      {minutes != null ? `${minutes}분` : "시간 미등록"}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onFillFromRecipe(recipe)}
+                      aria-label={`${recipe.name}, 끼니 추가`}
+                      className="flex min-h-11 shrink-0 items-center gap-1 text-xs font-medium text-honey focus-visible:outline focus-visible:outline-2 focus-visible:outline-honey"
+                    >
+                      <IconPlus size={14} aria-hidden />
+                      끼니 추가
+                    </button>
+                  </div>
                 </li>
               );
             })}
