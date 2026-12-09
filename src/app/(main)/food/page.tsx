@@ -4,7 +4,6 @@ import { getWeekDates, toDateStr } from "@/lib/date";
 import { getFrequentMenus } from "@/lib/mealUtils";
 import { getWorkspaceMembers } from "@/lib/members.server";
 import { getMealTrackingDayCount } from "@/app/(main)/food/actions";
-import { getShoppingItems } from "@/app/(main)/shopping/actions";
 import { WeekCalendar } from "@/components/food/WeekCalendar";
 import { MealEmptyState } from "@/components/food/MealEmptyState";
 import { MealVoteCard } from "@/components/food/MealVoteCard";
@@ -38,7 +37,6 @@ export default async function FoodPage({
     { data: fridgeItems },
     trackingDays,
     nutritionEnabled,
-    cartItems,
   ] = await Promise.all([
     getWorkspaceMembers(workspaceId),
     supabase
@@ -74,7 +72,6 @@ export default async function FoodPage({
       .order("created_at", { ascending: false }),
     getMealTrackingDayCount(workspaceId),
     getNutritionDisplayEnabled(workspaceId),
-    getShoppingItems(workspaceId),
   ]);
 
   const datesWithMeals = new Set((weekMeals ?? []).map((m) => m.date));
@@ -86,6 +83,7 @@ export default async function FoodPage({
   return (
     <TabPageFrame className="gap-4 px-4 pt-6">
       <DeviceLayoutSwitch
+        landscapeOnly
         mobile={
           <>
             <div className="shrink-0">
@@ -168,7 +166,6 @@ export default async function FoodPage({
               trackingDays={trackingDays}
               blockingVote={blockingVote}
               fridgeItems={(fridgeItems as FridgeItem[]) ?? []}
-              cartItems={cartItems}
             />
           </div>
         }
