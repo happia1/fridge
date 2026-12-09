@@ -46,8 +46,6 @@ export function HomeTabletHome({
   membersById,
   commentsByNotice,
   overview,
-  diaryUrl,
-  ledgerUrl,
 }: {
   familyStatus: FamilyMemberStatus[];
   weather: WeatherData | null;
@@ -58,8 +56,6 @@ export function HomeTabletHome({
   membersById: Record<string, WorkspaceMemberInfo>;
   commentsByNotice: Record<string, NoticeComment[]>;
   overview: React.ReactNode;
-  diaryUrl?: string;
-  ledgerUrl?: string;
 }) {
   const [openMemo, setOpenMemo] = useState<Notice | null>(null);
 
@@ -68,7 +64,7 @@ export function HomeTabletHome({
       <div className="mx-auto flex max-w-5xl flex-col gap-5 px-2 pb-5 sm:px-4">
         <HomeClockWeather nowIso={nowIso} weather={weather} />
         <TabletFamilyList familyStatus={familyStatus} />
-        <AppShortcuts diaryUrl={diaryUrl} ledgerUrl={ledgerUrl} />
+        <AppShortcuts customOnly />
         <PinnedNoticeBanner memos={pinnedMemos} membersById={membersById} onSelect={setOpenMemo} />
         {overview}
       </div>

@@ -34,8 +34,6 @@ export function HomeHeader({
   currentUserId,
   membersById,
   commentsByNotice,
-  diaryUrl,
-  ledgerUrl,
 }: {
   familyStatus: FamilyMemberStatus[];
   weather: WeatherData | null;
@@ -47,8 +45,6 @@ export function HomeHeader({
   currentUserId: string;
   membersById: Record<string, WorkspaceMemberInfo>;
   commentsByNotice: Record<string, NoticeComment[]>;
-  diaryUrl?: string;
-  ledgerUrl?: string;
 }) {
   const [openMemo, setOpenMemo] = useState<Notice | null>(null);
 
@@ -81,7 +77,7 @@ export function HomeHeader({
         </Link>
       </div>
 
-      <AppShortcuts diaryUrl={diaryUrl} ledgerUrl={ledgerUrl} />
+      <AppShortcuts customOnly />
 
       <PinnedNoticeBanner memos={pinnedMemos} membersById={membersById} onSelect={setOpenMemo} />
 

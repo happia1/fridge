@@ -22,10 +22,10 @@ function isShortcut(value: unknown): value is Shortcut {
   }
 }
 
-export function AppShortcuts({ diaryUrl, ledgerUrl }: { diaryUrl?: string; ledgerUrl?: string }) {
-  const defaults = ledgerUrl
+export function AppShortcuts({ diaryUrl, ledgerUrl, customOnly = false }: { diaryUrl?: string; ledgerUrl?: string; customOnly?: boolean }) {
+  const defaults = customOnly ? baseShortcuts.filter(({ href }) => href === "/settings") : (ledgerUrl
     ? [{ label: "조용한 장부", href: ledgerUrl, icon: IconWallet }, ...baseShortcuts]
-    : baseShortcuts;
+    : baseShortcuts);
   const [apps, setApps] = useState<Shortcut[]>([]);
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState("");

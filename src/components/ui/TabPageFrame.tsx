@@ -14,8 +14,8 @@ export function TabPageFrame({ className = "", children }: { className?: string;
     <div
       className={`flex flex-col ${
         isPhoneLandscape
-          ? "min-h-[calc(100dvh-var(--dock-h)-var(--app-top-inset))]"
-          : "h-[calc(100dvh-var(--dock-h)-var(--app-top-inset))] overflow-hidden"
+          ? "min-h-[calc(100dvh-var(--dock-h)-var(--app-top-inset)-var(--app-bar-h))]"
+          : "h-[calc(100dvh-var(--dock-h)-var(--app-top-inset)-var(--app-bar-h))] overflow-hidden"
       } ${className}`}
     >
       {children}

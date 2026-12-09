@@ -195,8 +195,6 @@ export default async function HomePage() {
       currentUserId={user.id}
       membersById={membersByUserId}
       commentsByNotice={pinnedMemoComments}
-      diaryUrl={process.env.FRIDGE_DIARY_URL}
-      ledgerUrl={process.env.FRIDGE_LEDGER_URL}
     />
   );
 
@@ -259,8 +257,6 @@ export default async function HomePage() {
               currentUserId={user.id}
               membersById={membersByUserId}
               commentsByNotice={pinnedMemoComments}
-              diaryUrl={process.env.FRIDGE_DIARY_URL}
-              ledgerUrl={process.env.FRIDGE_LEDGER_URL}
               overview={overview}
             />
           </div>
