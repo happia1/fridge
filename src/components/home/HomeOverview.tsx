@@ -11,10 +11,10 @@ export function HomeOverview({
   shopping: ReactNode;
   notes: ReactNode;
 }) {
-  const panel = "min-h-40 min-w-0 border-t border-border-light py-3";
+  const panel = "min-w-0 border-t border-border-light py-3 min-[520px]:min-h-40";
 
   return (
-    <div className="grid auto-rows-fr gap-x-6 gap-y-2 min-[520px]:grid-cols-2 [&_[data-section-label]]:text-base [&_[data-section-label]]:font-medium [&_[data-section-label]]:tracking-[-0.015em] [&_[data-section-label]]:text-ink">
+    <div className="grid gap-x-6 gap-y-2 min-[520px]:auto-rows-fr min-[520px]:grid-cols-2 [&_[data-section-label]]:text-base [&_[data-section-label]]:font-medium [&_[data-section-label]]:tracking-[-0.015em] [&_[data-section-label]]:text-ink">
       <div className={panel}>{meals}</div>
       <div className={panel}>{shopping}</div>
       <div className={`${panel} min-[520px]:col-start-2 min-[520px]:row-start-2`}>{schedule}</div>
