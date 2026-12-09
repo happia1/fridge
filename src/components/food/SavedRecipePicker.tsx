@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { IconPlus, IconToolsKitchen2 } from "@tabler/icons-react";
 import { getSavedRecipes } from "@/app/(main)/food/actions";
+import CarouselCards from "@/components/ui/carousel-cards";
 import { RecipeDetailSheet } from "@/components/food/RecipeDetailSheet";
 import type { NormalizedRecipe } from "@/lib/foodSafetyRecipe";
 
@@ -98,7 +99,7 @@ export function SavedRecipePicker({ onFillFromRecipe }: { onFillFromRecipe: (rec
         </p>
       ) : (
         <div>
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          <CarouselCards key={JSON.stringify([term, values])} count={Math.min(results.length, limit)}>
             {results.slice(0, limit).map((recipe) => {
               const summary = [
                 ...(recipe.notion?.courses ?? recipe.korean?.tags.slice(1, 2) ?? []),
@@ -108,7 +109,7 @@ export function SavedRecipePicker({ onFillFromRecipe }: { onFillFromRecipe: (rec
               return (
                 <li key={`${recipe.korean ? "korean" : "notion"}:${recipe.id}`} className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-border-light bg-surface focus-within:border-honey hover:border-stone">
                   <button type="button" onClick={() => setSelected(recipe)} className="flex flex-1 flex-col text-left text-ink focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-honey">
-                    <span className="flex aspect-[3/2] w-full items-center justify-center overflow-hidden bg-cream text-stone">
+                    <span className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden bg-cream text-stone">
                       {recipe.image ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={recipe.image} alt="" loading="lazy" className="h-full w-full object-cover" />
@@ -131,7 +132,7 @@ export function SavedRecipePicker({ onFillFromRecipe }: { onFillFromRecipe: (rec
                 </li>
               );
             })}
-          </ul>
+          </CarouselCards>
           {results.length > limit && (
             <button type="button" onClick={() => setLimit(limit + PAGE_SIZE)}
               className="mt-3 min-h-11 w-full rounded-xl border border-border-light text-sm font-medium text-ink">
