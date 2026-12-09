@@ -63,7 +63,7 @@ export function HomeHeader({
 
       <AppShortcuts diaryUrl={diaryUrl} ledgerUrl={ledgerUrl} />
 
-      <div className="flex items-center gap-4 overflow-x-auto">
+      <div className="scrollbar-hide flex items-center gap-4 overflow-x-auto">
         {familyStatus.map((m) => (
           <Link
             key={m.id}

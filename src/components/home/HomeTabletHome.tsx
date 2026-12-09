@@ -64,7 +64,7 @@ export function HomeTabletHome({
   const [openMemo, setOpenMemo] = useState<Notice | null>(null);
 
   return (
-    <div className="h-full overflow-y-auto">
+    <div>
       <div className="mx-auto flex max-w-5xl flex-col gap-5 px-2 pb-5 sm:px-4">
         <HomeClockWeather nowIso={nowIso} weather={weather} />
         <AppShortcuts diaryUrl={diaryUrl} ledgerUrl={ledgerUrl} />

@@ -11,7 +11,6 @@ import {
 import { getCurrentWeather } from "@/lib/weather";
 import { getSchedulesForRange, getTodosForRange } from "@/app/(main)/schedule/actions";
 import { getWorkspaceMembers } from "@/lib/members.server";
-import { HomeFridgeStock } from "@/components/home/HomeFridgeStock";
 import { mirror } from "@/lib/homeTheme";
 import { HomeHeader, type FamilyMemberStatus } from "@/components/home/HomeHeader";
 import { type MealSummaryItem } from "@/components/home/MealSummaryCard";
@@ -22,9 +21,7 @@ import { HomeShoppingSection } from "@/components/home/HomeShoppingSection";
 import { HomeOverview } from "@/components/home/HomeOverview";
 import { HomeTabletHome } from "@/components/home/HomeTabletHome";
 import { DeviceLayoutSwitch } from "@/components/ui/DeviceLayoutSwitch";
-import { TabPageFrame } from "@/components/ui/TabPageFrame";
-import { ScrollRegion } from "@/components/ui/ScrollRegion";
-import type { FridgeItem, NoticeComment, RoutineBlock } from "@/types";
+import type { NoticeComment, RoutineBlock } from "@/types";
 
 export default async function HomePage() {
   const { supabase, user, workspaceId } = await requireWorkspaceContext();
@@ -40,7 +37,6 @@ export default async function HomePage() {
     { data: shoppingItems },
     { data: stickers },
     { data: pinnedMemoRows },
-    { data: fridgeItems },
     naverEvents,
   ] = await Promise.all([
     getWorkspaceMembers(workspaceId),
@@ -76,7 +72,6 @@ export default async function HomePage() {
       .eq("is_pinned", true)
       .order("created_at", { ascending: false })
       .limit(6),
-    supabase.from("fridge_item").select("*").eq("workspace_id", workspaceId).order("created_at", { ascending: false }),
     getNaverEvents(),
   ]);
 
@@ -228,7 +223,6 @@ export default async function HomePage() {
     />
   );
   const shoppingSection = <HomeShoppingSection shoppingItems={shoppingItems ?? []} />;
-  const fridgeStockSection = <HomeFridgeStock items={(fridgeItems ?? []) as FridgeItem[]} workspaceId={workspaceId} />;
 
   const overview = (
     <HomeOverview
@@ -236,20 +230,17 @@ export default async function HomePage() {
       schedule={scheduleTodaySection}
       shopping={shoppingSection}
       notes={stickySection}
-      fridge={fridgeStockSection}
     />
   );
 
   return (
-    <TabPageFrame className={`${mirror.bg} px-4 pt-6 pb-4`}>
+    <div className={`scrollbar-hide h-[calc(100dvh-var(--dock-h)-var(--app-top-inset))] overflow-y-auto overscroll-y-contain px-4 pb-4 pt-4 sm:pt-6 ${mirror.bg}`}>
       <DeviceLayoutSwitch
         mobile={
-          <div className="flex min-h-0 flex-1 flex-col">
-            <div className="shrink-0">{headerNode}</div>
+          <div>
+            {headerNode}
             <div className={`my-3 h-px w-full shrink-0 ${mirror.hairlineBg}`} />
-            <ScrollRegion>
-              {overview}
-            </ScrollRegion>
+            {overview}
           </div>
         }
         // 태블릿(가로/세로): 가로/세로 전용 레이아웃 — fridge_tablet_suite.jsx 스펙,
@@ -272,6 +263,6 @@ export default async function HomePage() {
           </div>
         }
       />
-    </TabPageFrame>
+    </div>
   );
 }
