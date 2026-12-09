@@ -83,18 +83,28 @@ export function SavedRecipePicker({ onFillFromRecipe }: { onFillFromRecipe: (rec
     }
   };
 
-  const styles = Array.from(new Set(recipes?.map(recipeStyle))).sort((a, b) =>
+  const styleCounts = new Map<string, number>();
+  for (const recipe of recipes ?? []) {
+    const title = recipeStyle(recipe);
+    styleCounts.set(title, (styleCounts.get(title) ?? 0) + 1);
+  }
+  const catalogStyle = (recipe: NormalizedRecipe) => {
+    const title = recipeStyle(recipe);
+    return (styleCounts.get(title) ?? 0) < 3 ? "기타 스타일" : title;
+  };
+  const styles = Array.from(new Set(recipes?.map(catalogStyle))).sort((a, b) =>
+    Number(a === "기타 스타일") - Number(b === "기타 스타일") ||
     (styleOrder.includes(a) ? styleOrder.indexOf(a) : styleOrder.length) -
     (styleOrder.includes(b) ? styleOrder.indexOf(b) : styleOrder.length) || a.localeCompare(b, "ko")
   );
   const styleCards = styles.map((title) => ({
     title,
-    image: recipes?.find((recipe) => recipe.image && recipeStyle(recipe) === title)?.image,
+    image: recipes?.find((recipe) => recipe.image && catalogStyle(recipe) === title)?.image,
   }));
 
   const term = query.trim().toLowerCase();
   const results = recipes?.filter((recipe) =>
-    (!style || recipeStyle(recipe) === style) &&
+    (!style || catalogStyle(recipe) === style) &&
     filters.every(({ key, values: options }) => !values[key] || options(recipe).includes(values[key]!)) &&
     [recipe.name, ...recipe.ingredients, ...(recipe.notion?.linkedIngredients ?? []),
       ...searchableFilters.flatMap(({ values: options }) => options(recipe))]

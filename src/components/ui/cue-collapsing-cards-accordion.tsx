@@ -17,7 +17,7 @@ export default function CollapsingCards({
   const active = hovered || selected || items[0]?.title;
 
   return (
-    <div className="flex flex-col gap-1.5 sm:h-52 sm:flex-row" onPointerLeave={() => setHovered("")}>
+    <div className="flex h-36 gap-1 overflow-x-auto sm:h-52 sm:gap-1.5" onPointerLeave={() => setHovered("")}>
       {items.map(({ title, image }) => (
         <button
           key={title}
@@ -25,7 +25,7 @@ export default function CollapsingCards({
           aria-pressed={selected === title}
           onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(title); }}
           onClick={() => onSelect(title)}
-          className={`relative isolate flex min-w-0 items-end overflow-hidden rounded-xl border bg-surface p-2 text-left text-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-honey motion-safe:transition-[flex,min-height] motion-safe:duration-500 ${selected === title ? "border-honey" : "border-border-light"} ${active === title ? "min-h-28 sm:flex-[3]" : "min-h-11 sm:flex-1"}`}
+          className={`relative isolate flex items-end overflow-hidden rounded-xl border bg-surface p-2 text-left text-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-honey motion-safe:transition-[flex,min-height] motion-safe:duration-500 ${selected === title ? "border-honey" : "border-border-light"} ${active === title ? "min-w-24 flex-[3]" : "min-w-11 flex-1"}`}
         >
           {image ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -34,7 +34,7 @@ export default function CollapsingCards({
             <IconToolsKitchen2 size={24} className="absolute right-3 top-3 text-stone" aria-hidden />
           )}
           <span aria-hidden="true" className="absolute inset-0 -z-10 bg-black/55" />
-          <span className={active === title ? "" : "sm:[writing-mode:vertical-rl]"}>{title}</span>
+          <span className={active === title ? "" : "[writing-mode:vertical-rl]"}>{title}</span>
         </button>
       ))}
     </div>
