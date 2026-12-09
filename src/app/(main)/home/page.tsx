@@ -95,6 +95,7 @@ export default async function HomePage() {
   const { data: routineRows } = await supabase
     .from("routine")
     .select("member_id, day_of_week, blocks")
+    .eq("semester", "default")
     .in("member_id", memberIds.length ? memberIds : [""])
     .in("day_of_week", [today.getDay(), yesterdayDow]);
 
@@ -154,9 +155,13 @@ export default async function HomePage() {
   // 오늘 요일 블록에서 못 찾으면(새벽 시간대 등) 어제 요일의 overnight 블록이 지금까지
   // 이어지고 있는지 한 번 더 확인한다.
   const familyStatus: FamilyMemberStatus[] = members.map((m) => {
-    const block =
-      getCurrentBlock(routineByMember[m.id] ?? [], today) ??
-      getCarriedOvernightBlock(yesterdayRoutineByMember[m.id] ?? [], today);
+    const block = m.routine_enabled
+      ? getCurrentBlock(routineByMember[m.id] ?? [], today) ??
+        getCarriedOvernightBlock(yesterdayRoutineByMember[m.id] ?? [], today)
+      : null;
+    const routineUrl = m.user_id === user.id && process.env.FRIDGE_DIARY_URL
+      ? new URL("/schedule/routine", process.env.FRIDGE_DIARY_URL).href
+      : undefined;
 
     let statusText = "쉬는 중";
     let emoji = DEFAULT_STATUS_EMOJI;
@@ -174,6 +179,7 @@ export default async function HomePage() {
       avatar_image_url: m.avatar_image_url,
       emoji,
       statusText,
+      routineUrl,
     };
   });
 

@@ -21,6 +21,7 @@ export interface FamilyMemberStatus {
   avatar_image_url: string | null;
   emoji: string;
   statusText: string;
+  routineUrl?: string;
 }
 
 export function HomeHeader({
@@ -62,7 +63,7 @@ export function HomeHeader({
         {familyStatus.map((m) => (
           <Link
             key={m.id}
-            href={`/schedule?view=day&member=${m.id}`}
+            href={m.routineUrl ?? `/schedule?view=day&member=${m.id}`}
             className="flex shrink-0 items-center gap-1.5"
           >
             <Avatar
