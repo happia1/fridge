@@ -53,9 +53,9 @@ export function AppShortcuts({ diaryUrl, ledgerUrl }: { diaryUrl?: string; ledge
 
   return (
     <div>
-      <nav aria-label="앱 바로가기" className="flex flex-wrap gap-3">
+      <nav aria-label="앱 바로가기" className="flex flex-wrap gap-2 sm:gap-3">
         {[...defaults, ...apps.map((app) => ({ ...app, icon: IconApps }))].map(({ label, href, icon: Icon }) => (
-          <a key={href} href={href === "/schedule" && diaryUrl ? `${diaryUrl}/schedule` : href} className={`flex w-[4.75rem] flex-col items-center gap-1 text-center text-xs ${mirror.primary}`}>
+          <a key={href} href={href === "/schedule" && diaryUrl ? `${diaryUrl}/schedule` : href} className={`flex w-16 flex-col sm:w-[4.75rem] items-center gap-1 text-center text-xs ${mirror.primary}`}>
             <span className="grid h-12 w-12 place-items-center rounded-xl border border-border-light bg-surface">
               <Icon size={22} stroke={1.75} />
             </span>
@@ -63,7 +63,7 @@ export function AppShortcuts({ diaryUrl, ledgerUrl }: { diaryUrl?: string; ledge
           </a>
         ))}
         <button type="button" aria-expanded={editing} onClick={() => setEditing(!editing)}
-          className={`flex w-[4.75rem] flex-col items-center gap-1 text-xs ${mirror.secondary}`}>
+          className={`flex w-16 flex-col sm:w-[4.75rem] items-center gap-1 text-xs ${mirror.secondary}`}>
           <span className="grid h-12 w-12 place-items-center rounded-xl border border-dashed border-border-light">
             <IconPlus size={22} />
           </span>

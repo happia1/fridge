@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { IconBell, IconSettings } from "@tabler/icons-react";
+import { IconBell } from "@tabler/icons-react";
 import type { WeatherData } from "@/lib/weather";
+import { AppShortcuts } from "@/components/home/AppShortcuts";
 import { HomeClockWeather } from "@/components/home/HomeClockWeather";
 import { Avatar } from "@/components/ui/Avatar";
 import { AVATAR_SIZE } from "@/lib/uiTokens";
@@ -33,6 +34,8 @@ export function HomeHeader({
   currentUserId,
   membersById,
   commentsByNotice,
+  diaryUrl,
+  ledgerUrl,
 }: {
   familyStatus: FamilyMemberStatus[];
   weather: WeatherData | null;
@@ -44,6 +47,8 @@ export function HomeHeader({
   currentUserId: string;
   membersById: Record<string, WorkspaceMemberInfo>;
   commentsByNotice: Record<string, NoticeComment[]>;
+  diaryUrl?: string;
+  ledgerUrl?: string;
 }) {
   const [openMemo, setOpenMemo] = useState<Notice | null>(null);
 
@@ -54,10 +59,9 @@ export function HomeHeader({
         <Link href="/notifications" aria-label="알림">
           <IconBell size={20} className={mirror.secondary} />
         </Link>
-        <Link href="/settings" aria-label="설정">
-          <IconSettings size={20} className={mirror.secondary} />
-        </Link>
       </div>
+
+      <AppShortcuts diaryUrl={diaryUrl} ledgerUrl={ledgerUrl} />
 
       <div className="flex items-center gap-4 overflow-x-auto">
         {familyStatus.map((m) => (
