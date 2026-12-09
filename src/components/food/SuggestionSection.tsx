@@ -75,7 +75,7 @@ export function SuggestionSection({
   ];
 
   return (
-    <section className="flex flex-col gap-label-gap">
+    <section className="flex min-h-32 shrink-0 flex-col gap-label-gap rounded-2xl border border-border-light bg-surface p-3">
       <SectionLabel icon={<IconSparkles size={14} />}>오늘의 제안</SectionLabel>
 
       <div

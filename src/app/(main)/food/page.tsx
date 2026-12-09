@@ -1,16 +1,13 @@
-import Link from "next/link";
 import { requireWorkspaceContext, getNutritionDisplayEnabled } from "@/lib/workspace";
 import { getWeekDates, toDateStr } from "@/lib/date";
 import { getFrequentMenus } from "@/lib/mealUtils";
 import { getWorkspaceMembers } from "@/lib/members.server";
 import { getMealTrackingDayCount } from "@/app/(main)/food/actions";
 import { WeekCalendar } from "@/components/food/WeekCalendar";
-import { MealEmptyState } from "@/components/food/MealEmptyState";
 import { MealVoteCard } from "@/components/food/MealVoteCard";
 import { SuggestionSection } from "@/components/food/SuggestionSection";
 import { FoodTabActions } from "@/components/food/FoodTabActions";
 import { MealListSection, type MealRow } from "@/components/food/MealListSection";
-import { MealNutritionSummary } from "@/components/food/MealNutritionSummary";
 import { FoodTabletHome } from "@/components/food/FoodTabletHome";
 import { DeviceLayoutSwitch } from "@/components/ui/DeviceLayoutSwitch";
 import { TabPageFrame } from "@/components/ui/TabPageFrame";
@@ -99,44 +96,23 @@ export default async function FoodPage({
                 <MealVoteCard vote={todayVote} workspaceId={workspaceId} currentUserId={user.id} />
               )}
 
-              {(dayMeals ?? []).length === 0 ? (
-                <MealEmptyState
-                  workspaceId={workspaceId}
-                  selectedDate={selectedDate}
-                  frequentMenus={frequentMenus}
-                  activeVote={blockingVote}
-                />
-              ) : (
-                <>
-                  <MealListSection
-                    meals={(dayMeals ?? []) as MealRow[]}
-                    members={members}
-                    currentUserId={user.id}
-                    nutritionEnabled={nutritionEnabled}
-                  />
-                  <div className="flex items-center gap-2 border-t border-border-light pt-2.5">
-                    {nutritionEnabled && (
-                      <MealNutritionSummary meals={(dayMeals ?? []) as MealRow[]} />
-                    )}
-                    <Link
-                      href={`/food/add?date=${selectedDate}`}
-                      className="ml-auto shrink-0 text-[16px] font-medium text-honey"
-                    >
-                      + 끼니 추가
-                    </Link>
-                  </div>
-                </>
-              )}
-
-              <div className="h-px w-full shrink-0 bg-border-light" />
+              <MealListSection
+                key={selectedDate}
+                meals={(dayMeals ?? []) as MealRow[]}
+                members={members}
+                currentUserId={user.id}
+                nutritionEnabled={nutritionEnabled}
+                workspaceId={workspaceId}
+                selectedDate={selectedDate}
+                frequentMenus={frequentMenus}
+                activeVote={blockingVote}
+              />
 
               <FoodTabActions
                 openShopping={panel === "shopping"}
                 workspaceId={workspaceId}
                 fridgeItems={(fridgeItems as FridgeItem[]) ?? []}
               />
-
-              <div className="h-px w-full shrink-0 bg-border-light" />
 
               <SuggestionSection
                 workspaceId={workspaceId}

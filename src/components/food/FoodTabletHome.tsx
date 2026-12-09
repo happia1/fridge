@@ -1,14 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { IconFridge, IconShoppingCart } from "@tabler/icons-react";
 import { mirror } from "@/lib/homeTheme";
 import { useToast } from "@/components/ui/Toast";
 import { WeekCalendar } from "@/components/food/WeekCalendar";
-import { MealEmptyState } from "@/components/food/MealEmptyState";
 import { MealListSection, type MealRow } from "@/components/food/MealListSection";
-import { MealNutritionSummary } from "@/components/food/MealNutritionSummary";
 import { SuggestionSection } from "@/components/food/SuggestionSection";
 import { FRIDGE_CATEGORIES } from "@/components/food/FridgeStockSheet";
 import { ShoppingTabbedPanel } from "@/components/shopping/ShoppingTabbedPanel";
@@ -177,35 +174,20 @@ export function FoodTabletHome({
 
   return (
       <div className="flex h-full gap-4 lg:gap-6">
-        <div className="flex w-[42%] flex-col gap-4 overflow-y-auto">
+        <div className="scrollbar-hide flex w-[42%] min-w-0 flex-col gap-4 overflow-y-auto">
           <WeekCalendar weekDates={weekDates} selectedDate={selectedDate} datesWithMeals={datesWithMeals} />
 
-          {dayMeals.length === 0 ? (
-            <MealEmptyState
-              workspaceId={workspaceId}
-              selectedDate={selectedDate}
-              frequentMenus={frequentMenus}
-              activeVote={blockingVote}
-            />
-          ) : (
-            <>
-              <MealListSection
-                meals={dayMeals}
-                members={members}
-                currentUserId={currentUserId}
-                nutritionEnabled={nutritionEnabled}
-              />
-              <div className="flex items-center gap-2 border-t border-border-light pt-2.5">
-                {nutritionEnabled && <MealNutritionSummary meals={dayMeals} />}
-                <Link
-                  href={`/food/add?date=${selectedDate}`}
-                  className="ml-auto shrink-0 text-[13px] font-medium text-honey"
-                >
-                  + 끼니 추가
-                </Link>
-              </div>
-            </>
-          )}
+          <MealListSection
+            key={selectedDate}
+            meals={dayMeals}
+            members={members}
+            currentUserId={currentUserId}
+            nutritionEnabled={nutritionEnabled}
+            workspaceId={workspaceId}
+            selectedDate={selectedDate}
+            frequentMenus={frequentMenus}
+            activeVote={blockingVote}
+          />
 
           <SuggestionSection
             workspaceId={workspaceId}
