@@ -1,3 +1,4 @@
+import { SectionLabel } from "@/components/home/SectionLabel";
 import Link from "next/link";
 import { IconToolsKitchen2 } from "@tabler/icons-react";
 
@@ -9,18 +10,15 @@ export function FrequentMenuSection({
   selectedDate: string;
 }) {
   return (
-    <section className="flex min-w-0 shrink-0 flex-col gap-3 border-b border-border-light py-3">
-      <h2 className="flex items-center gap-1.5 text-base font-medium text-ink">
-        <IconToolsKitchen2 size={14} aria-hidden />
-        자주 찾는 메뉴
-      </h2>
+    <section className="flex min-w-0 shrink-0 flex-col gap-label-gap py-3">
+      <SectionLabel icon={<IconToolsKitchen2 size={14} aria-hidden />}>자주 찾는 메뉴</SectionLabel>
       {menus?.length ? (
-        <ul className="flex flex-wrap gap-2">
+        <ul className="flex snap-x snap-proximity gap-3 overflow-x-auto overscroll-x-contain p-1">
           {menus.map((menu) => (
-            <li key={menu} className="min-w-0 max-w-full">
+            <li key={menu} className="flex w-36 shrink-0 snap-start sm:w-44">
               <Link
                 href={`/food/add?${new URLSearchParams({ date: selectedDate, menu })}`}
-                className="flex min-h-11 items-center break-keep rounded-md border border-border-light px-3 text-sm text-ink [overflow-wrap:anywhere] hover:border-stone focus-visible:outline focus-visible:outline-2 focus-visible:outline-honey"
+                className="flex min-h-20 w-full items-end break-keep rounded-lg bg-stone/5 p-4 text-sm font-medium leading-snug text-ink [overflow-wrap:anywhere] hover:bg-stone/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-honey"
               >
                 {menu}
               </Link>

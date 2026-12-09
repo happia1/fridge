@@ -33,7 +33,7 @@ export function SuggestionSection({
   };
 
   return (
-    <section className="flex shrink-0 flex-col gap-label-gap border-b border-border-light py-3">
+    <section className="flex shrink-0 flex-col gap-label-gap py-3">
       <SectionLabel icon={<IconSparkles size={14} />}>오늘의 제안</SectionLabel>
 
       <div className="flex flex-wrap gap-2">
@@ -42,7 +42,7 @@ export function SuggestionSection({
             key={mode}
             type="button"
             onClick={() => openDecision(mode)}
-            className="flex min-h-11 items-center gap-1.5 rounded-md border border-border-light px-3 text-sm font-medium text-ink"
+            className="flex min-h-11 items-center gap-1.5 rounded-md px-2 hover:bg-stone/5 text-sm font-medium text-ink"
           >
             <Icon size={14} className="text-honey" aria-hidden />
             {label}
