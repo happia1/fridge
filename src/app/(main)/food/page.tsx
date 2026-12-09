@@ -71,6 +71,7 @@ export default async function FoodPage({
 
   return (
     <TabPageFrame className="mx-auto w-full max-w-4xl gap-4 px-4 pt-6">
+      <h1 className="shrink-0 text-[22px] font-semibold tracking-tight text-ink">식탁</h1>
       <div className="shrink-0">
         <WeekCalendar
           weekDates={weekDates}

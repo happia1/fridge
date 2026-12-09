@@ -119,7 +119,7 @@ export function GroceryHistoryTab({ workspaceId }: { workspaceId: string }) {
       <div className="flex flex-col gap-3">
         <button
           onClick={() => setOpenRun(null)}
-          className="flex items-center gap-1 self-start text-[16px] text-stone"
+          className="flex items-center gap-1 self-start text-sm text-stone"
         >
           <IconChevronLeft size={16} />
           기록
@@ -134,12 +134,12 @@ export function GroceryHistoryTab({ workspaceId }: { workspaceId: string }) {
         <span className={LABEL_CLASS}>산 것들</span>
         <div className="flex flex-col">
           {openRun.itemNames.length === 0 && (
-            <p className="py-2.5 text-[16px] text-[var(--text-muted)]">연결된 품목이 없어요</p>
+            <p className="py-2.5 text-sm text-[var(--text-muted)]">연결된 품목이 없어요</p>
           )}
           {openRun.itemNames.map((name, i) => (
             <div
               key={i}
-              className={`py-2.5 text-[17px] text-ink ${i > 0 ? "border-t border-border-light" : ""}`}
+              className={`py-2.5 text-sm text-ink ${i > 0 ? "border-t border-border-light" : ""}`}
             >
               {name}
             </div>
@@ -154,7 +154,7 @@ export function GroceryHistoryTab({ workspaceId }: { workspaceId: string }) {
             className="h-28 w-24 rounded-lg object-cover"
           />
         ) : (
-          <p className="text-[16px] text-[var(--text-muted)]">등록된 영수증이 없어요</p>
+          <p className="text-sm text-[var(--text-muted)]">등록된 영수증이 없어요</p>
         )}
         <button
           disabled
@@ -169,7 +169,7 @@ export function GroceryHistoryTab({ workspaceId }: { workspaceId: string }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between">
-        <span className="text-[18px] font-medium text-ink">
+        <span className="text-base font-medium text-ink">
           {anchor.year}년 {anchor.month + 1}월
         </span>
         <div className="flex gap-4">
@@ -205,7 +205,7 @@ export function GroceryHistoryTab({ workspaceId }: { workspaceId: string }) {
                 isToday ? "bg-honey/15" : isSelected ? "ring-1 ring-honey/40" : ""
               }`}
             >
-              <span className={`text-[16px] ${isSelected ? "font-medium text-honey" : "text-ink"}`}>
+              <span className={`text-sm ${isSelected ? "font-medium text-honey" : "text-ink"}`}>
                 {d}
               </span>
               <span className={`h-1 w-1 rounded-full ${hasRun ? "bg-honey" : ""}`} />
@@ -216,7 +216,7 @@ export function GroceryHistoryTab({ workspaceId }: { workspaceId: string }) {
 
       <div className="flex items-baseline justify-between border-b border-border-light pb-3">
         <span className={LABEL_CLASS}>이번 달 장보기 {monthRuns.length}회</span>
-        <span className="text-[19px] font-medium text-honey">{won(monthTotal)}</span>
+        <span className="text-base font-medium text-honey">{won(monthTotal)}</span>
       </div>
 
       {!addFlowOpen ? (
@@ -235,7 +235,7 @@ export function GroceryHistoryTab({ workspaceId }: { workspaceId: string }) {
               type="date"
               value={addDate}
               onChange={(e) => setAddDate(e.target.value)}
-              className="h-10 flex-1 px-0 text-[16px]"
+              className="h-10 flex-1 px-0 text-sm"
             />
           </div>
           <div className="flex gap-3">
@@ -244,7 +244,7 @@ export function GroceryHistoryTab({ workspaceId }: { workspaceId: string }) {
               value={addPlace}
               onChange={(e) => setAddPlace(e.target.value)}
               placeholder="구매처 (예: 트레이더스)"
-              className="h-10 flex-1 px-0 text-[16px]"
+              className="h-10 flex-1 px-0 text-sm"
             />
             <Input
               variant="underline"
@@ -253,20 +253,20 @@ export function GroceryHistoryTab({ workspaceId }: { workspaceId: string }) {
               value={addAmount}
               onChange={(e) => setAddAmount(e.target.value)}
               placeholder="금액"
-              className="h-10 w-24 px-0 text-[16px]"
+              className="h-10 w-24 px-0 text-sm"
             />
           </div>
           <div className="flex gap-2">
             <button
               onClick={handleAddRecord}
               disabled={isAddPending}
-              className="flex-1 rounded-xl bg-honey py-2.5 text-[16px] font-medium text-white disabled:opacity-50"
+              className="flex-1 rounded-xl bg-honey py-2.5 text-sm font-medium text-white disabled:opacity-50"
             >
               저장하기
             </button>
             <button
               onClick={() => setAddFlowOpen(false)}
-              className="flex-1 rounded-xl bg-cream py-2.5 text-[16px] font-medium text-stone"
+              className="flex-1 rounded-xl bg-cream py-2.5 text-sm font-medium text-stone"
             >
               취소
             </button>
@@ -282,14 +282,14 @@ export function GroceryHistoryTab({ workspaceId }: { workspaceId: string }) {
           setSelectedDay(null);
         }}
         placeholder="품목·구매처 검색"
-        className="h-10 px-0 text-[16px]"
+        className="h-10 px-0 text-sm"
       />
 
       {loadError && <p className="text-[14px] text-terra">{loadError}</p>}
 
       <div className="flex flex-col">
         {visibleRuns.length === 0 && (
-          <p className="py-4 text-center text-[16px] text-[var(--text-muted)]">
+          <p className="py-4 text-center text-sm text-[var(--text-muted)]">
             {searchResults ? "찾는 기록이 없어요" : "이 달의 기록이 없어요"}
           </p>
         )}
@@ -305,12 +305,12 @@ export function GroceryHistoryTab({ workspaceId }: { workspaceId: string }) {
               {Number(r.date.slice(5, 7))}.{Number(r.date.slice(8, 10))}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="text-[17px] text-ink">{r.place || "장보기"}</span>
+              <span className="text-sm text-ink">{r.place || "장보기"}</span>
               <span className="block truncate text-[14px] text-[var(--text-muted)]">
                 {r.itemNames.join(" · ")}
               </span>
             </span>
-            <span className="shrink-0 text-[17px] text-ink">{won(r.amount)}</span>
+            <span className="shrink-0 text-sm text-ink">{won(r.amount)}</span>
           </button>
         ))}
       </div>

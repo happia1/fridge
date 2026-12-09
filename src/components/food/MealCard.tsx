@@ -71,23 +71,23 @@ export function MealCard({
           <span className="text-[11px] font-medium text-sage">{meal.type}</span>
         </div>
         <div className="flex items-baseline gap-2">
-          <span className="truncate text-[16px] text-[var(--text-primary)]">
+          <span className="truncate text-sm text-[var(--text-primary)]">
             {meal.main_menu}
           </span>
           {meal.sides.length > 0 && (
-            <span className="truncate text-[13px] text-[var(--text-secondary)]">
+            <span className="truncate text-xs text-[var(--text-secondary)]">
               {meal.sides.join(", ")}
             </span>
           )}
         </div>
         {meal.type === "외식" && meal.place && (
-          <p className="truncate text-[13px] text-[var(--text-secondary)]">
+          <p className="truncate text-xs text-[var(--text-secondary)]">
             {meal.place}
             {meal.reservation_time ? ` · ${meal.reservation_time}` : ""}
           </p>
         )}
         {kcalMedian != null && (
-          <p className="text-[13px] text-[var(--text-secondary)]">약 {kcalMedian}kcal</p>
+          <p className="text-xs text-[var(--text-secondary)]">약 {kcalMedian}kcal</p>
         )}
       </div>
 

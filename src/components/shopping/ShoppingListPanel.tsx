@@ -227,8 +227,8 @@ export function ShoppingListPanel({ workspaceId }: { workspaceId: string }) {
         </button>
       </div>
 
-      <div className="flex flex-col gap-2">
-        {active.length === 0 && <p className="text-[16px] text-[var(--text-muted)]">장바구니가 비어있어요</p>}
+      <div className="flex flex-col divide-y divide-border-light">
+        {active.length === 0 && <p className="text-sm text-[var(--text-muted)]">장바구니가 비어있어요</p>}
         {active.map((item) => (
           <ShoppingItemRow
             key={item.id}
@@ -244,7 +244,7 @@ export function ShoppingListPanel({ workspaceId }: { workspaceId: string }) {
           <button
             disabled={checked.length === 0}
             onClick={() => setGroceryFlowOpen(true)}
-            className={`flex h-11 items-center justify-center rounded-xl border text-[17px] font-medium ${
+            className={`flex h-11 items-center justify-center rounded-xl border text-sm font-medium ${
               checked.length > 0 ? "border-honey text-honey" : "border-border-light text-[var(--text-muted)]"
             }`}
           >
@@ -259,7 +259,7 @@ export function ShoppingListPanel({ workspaceId }: { workspaceId: string }) {
                 value={place}
                 onChange={(e) => setPlace(e.target.value)}
                 placeholder="구매처 (예: 트레이더스)"
-                className="h-10 flex-1 px-0 text-[16px]"
+                className="h-10 flex-1 px-0 text-sm"
               />
               <Input
                 variant="underline"
@@ -268,20 +268,20 @@ export function ShoppingListPanel({ workspaceId }: { workspaceId: string }) {
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder="금액"
-                className="h-10 w-24 px-0 text-[16px]"
+                className="h-10 w-24 px-0 text-sm"
               />
             </div>
             <div className="flex gap-2">
               <button
                 onClick={handleCompleteGroceryRun}
                 disabled={isPending}
-                className="flex-1 rounded-xl bg-honey py-2.5 text-[16px] font-medium text-white disabled:opacity-50"
+                className="flex-1 rounded-xl bg-honey py-2.5 text-sm font-medium text-white disabled:opacity-50"
               >
                 기록하기
               </button>
               <button
                 onClick={() => setGroceryFlowOpen(false)}
-                className="flex-1 rounded-xl bg-cream py-2.5 text-[16px] font-medium text-stone"
+                className="flex-1 rounded-xl bg-cream py-2.5 text-sm font-medium text-stone"
               >
                 취소
               </button>

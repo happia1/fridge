@@ -14,7 +14,7 @@ export function ShoppingTabbedPanel({ workspaceId }: { workspaceId: string }) {
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={`border-b-2 pb-2 text-[16px] font-medium ${
+            className={`min-h-11 border-b-2 text-sm font-medium ${
               tab === t ? "border-honey text-ink" : "border-transparent text-[var(--text-muted)]"
             }`}
           >
@@ -23,7 +23,7 @@ export function ShoppingTabbedPanel({ workspaceId }: { workspaceId: string }) {
         ))}
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="scrollbar-hide min-h-0 flex-1 overflow-y-auto">
         {tab === "list" ? (
           <ShoppingListPanel workspaceId={workspaceId} />
         ) : (

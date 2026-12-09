@@ -34,10 +34,10 @@ export function HomeShoppingSection({ shoppingItems }: { shoppingItems: Shopping
         장바구니
       </SectionLabel>
       {preview.length ? (
-        <ul className={`divide-y divide-[var(--hairline)] overflow-hidden rounded-xl border bg-cream ${mirror.hairline}`}>
+        <ul className={`divide-y divide-border-light`}>
           {preview.map((item) => (
             <li key={item.id}>
-              <label className={`flex min-h-11 cursor-pointer items-center gap-3 px-3 py-2 text-sm leading-snug hover:bg-surface has-[:disabled]:cursor-wait ${mirror.primary}`}>
+              <label className={`flex min-h-11 cursor-pointer items-center gap-3 py-2 text-sm leading-snug has-[:disabled]:cursor-wait ${mirror.primary}`}>
                 <input type="checkbox" checked={pendingId === item.id} disabled={pendingId !== null}
                   onChange={() => void checkItem(item.id)}
                   className="peer sr-only" />

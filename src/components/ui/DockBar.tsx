@@ -38,7 +38,7 @@ export function DockBar({ diary = false, fridgeUrl }: {
             key={href}
             href={href}
             className={`relative flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey ${
-              active ? `bg-surface ${mirror.primary}` : mirror.secondary
+              active ? `${mirror.primary}` : mirror.secondary
             }`}
           >
             <Icon size={20} stroke={1.7} aria-hidden />

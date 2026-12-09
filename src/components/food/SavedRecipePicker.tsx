@@ -112,7 +112,7 @@ export function SavedRecipePicker({ onFillFromRecipe }: { onFillFromRecipe: (rec
         const minutes = recipe.notion?.totalMinutes;
         const Heart = recipe.isFavorite ? IconHeartFilled : IconHeart;
         return (
-          <li key={`${recipe.korean ? "korean" : "notion"}:${recipe.id}`} className="relative flex min-w-0 flex-col overflow-hidden rounded-xl border border-border-light bg-surface focus-within:border-honey">
+          <li key={`${recipe.korean ? "korean" : "notion"}:${recipe.id}`} className="relative flex min-w-0 flex-col overflow-hidden rounded-lg border border-border-light focus-within:border-honey">
             <button type="button" onClick={() => setSelected(recipe)} className="flex w-full flex-1 flex-col text-left text-ink focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-honey">
               <span className="pointer-events-none absolute left-1.5 right-12 top-1.5 z-10 w-fit max-w-[calc(100%-3.5rem)] truncate rounded-md bg-cream px-2 py-1 text-xs font-medium text-ink">
                 {style}

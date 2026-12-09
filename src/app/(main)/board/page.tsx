@@ -38,7 +38,8 @@ export default async function BoardPage() {
   }
 
   return (
-    <TabPageFrame className="px-4 pt-6">
+    <TabPageFrame className="mx-auto w-full max-w-4xl gap-4 px-4 pt-6">
+      <h1 className="shrink-0 text-[22px] font-semibold tracking-tight text-ink">게시판</h1>
       <ScrollRegion className="scrollbar-hide pb-6">
         <BoardSection
           workspaceId={workspaceId}

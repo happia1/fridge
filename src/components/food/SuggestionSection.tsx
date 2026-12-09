@@ -75,7 +75,7 @@ export function SuggestionSection({
   ];
 
   return (
-    <section className="flex min-h-32 shrink-0 flex-col gap-label-gap rounded-2xl border border-border-light bg-surface p-3">
+    <section className="flex min-h-32 shrink-0 flex-col gap-label-gap border-b border-border-light py-3">
       <SectionLabel icon={<IconSparkles size={14} />}>오늘의 제안</SectionLabel>
 
       <div
@@ -92,7 +92,7 @@ export function SuggestionSection({
                   <button
                     key={m.mode}
                     onClick={() => openDecision(m.mode)}
-                    className="flex items-center gap-1.5 rounded-full bg-cream px-3 py-1.5 text-[14px] font-medium text-ink"
+                    className="flex items-center gap-1.5 min-h-11 rounded-md border border-border-light px-3 text-sm font-medium text-ink"
                   >
                     <m.icon size={14} className="text-honey" />
                     {m.label}
@@ -100,7 +100,7 @@ export function SuggestionSection({
                 ))}
               </div>
             ) : (
-              <span className="text-[16px] text-ink">{slide.body}</span>
+              <span className="text-sm text-ink">{slide.body}</span>
             )}
           </div>
         ))}

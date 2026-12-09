@@ -240,7 +240,7 @@ export default async function HomePage() {
         mobile={
           <div>
             {headerNode}
-            <div className={`my-3 h-px w-full shrink-0 ${mirror.hairlineBg}`} />
+            <div className="h-3" />
             {overview}
           </div>
         }

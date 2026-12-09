@@ -74,7 +74,7 @@ export function MealListSection({
   };
 
   return (
-    <section aria-label="식단" className="flex h-[21rem] min-w-0 shrink-0 flex-col rounded-2xl border border-border-light bg-surface px-3 py-2">
+    <section aria-label="식단" className="flex h-[21rem] min-w-0 shrink-0 flex-col border-b border-border-light py-2">
       <header className="flex min-h-11 shrink-0 items-center justify-between gap-2 border-b border-border-light">
         <h2 className="text-base font-semibold text-ink">식단</h2>
         <Link href={`/food/add?date=${selectedDate}`} className="flex min-h-11 items-center text-sm font-medium text-honey">
@@ -103,7 +103,7 @@ export function MealListSection({
           <MealEmptyState workspaceId={workspaceId} selectedDate={selectedDate} frequentMenus={frequentMenus} activeVote={activeVote} />
         </div>
       )}
-      <footer className="flex min-h-11 shrink-0 items-center justify-between gap-2 border-t border-border-light">
+      <footer className="flex min-h-11 shrink-0 items-center justify-between gap-2 ">
         {nutritionEnabled && meals.length > 0 && <MealNutritionSummary meals={meals} />}
         {pages.length > 1 && (
           <div className="ml-auto flex items-center gap-1 text-xs text-stone">

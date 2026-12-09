@@ -54,13 +54,13 @@ export function FridgeStockPanel({ workspaceId, items, selectedNames, onToggleIt
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex gap-2">
+      <div className="flex gap-4 border-b border-border-light">
         {FRIDGE_CATEGORIES.map((c) => (
           <button
             key={c.value}
             onClick={() => setCategory(c.value)}
-            className={`rounded-full px-3.5 py-1.5 text-[16px] font-medium ${
-              category === c.value ? "bg-ink text-cream" : "bg-cream text-stone"
+            className={`min-h-11 border-b-2 px-1 text-sm font-medium ${
+              category === c.value ? "border-honey text-honey" : "border-transparent text-stone"
             }`}
           >
             {c.label}
@@ -79,15 +79,15 @@ export function FridgeStockPanel({ workspaceId, items, selectedNames, onToggleIt
         <button
           onClick={handleAdd}
           disabled={isPending}
-          className="rounded-xl bg-ink px-4 text-[16px] font-medium text-cream"
+          className="rounded-xl bg-ink px-4 text-sm font-medium text-cream"
         >
           추가
         </button>
       </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="divide-y divide-border-light">
         {filtered.length === 0 && (
-          <p className="text-[16px] text-stone">등록된 재료가 없어요</p>
+          <p className="text-sm text-stone">등록된 재료가 없어요</p>
         )}
         {filtered.map((item) => {
           const isSelected = selectable && selectedNames?.includes(item.name);
@@ -95,7 +95,7 @@ export function FridgeStockPanel({ workspaceId, items, selectedNames, onToggleIt
             <div
               key={item.id}
               onClick={selectable ? () => onToggleItem!(item.name) : undefined}
-              className={`flex items-center justify-between ${selectable ? "cursor-pointer" : ""}`}
+              className={`flex min-h-11 items-center justify-between ${selectable ? "cursor-pointer" : ""}`}
             >
               <span className="flex items-center gap-2 text-[14px] text-ink">
                 {selectable && (
@@ -124,7 +124,7 @@ export function FridgeStockPanel({ workspaceId, items, selectedNames, onToggleIt
       </div>
 
       {onOpenShopping && (
-        <button type="button" onClick={onOpenShopping} className="self-start text-[16px] font-medium text-honey">
+        <button type="button" onClick={onOpenShopping} className="self-start text-sm font-medium text-honey">
           부족한 건 장볼 것에 적으러 가기
         </button>
       )}

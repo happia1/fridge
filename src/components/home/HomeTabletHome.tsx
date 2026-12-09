@@ -17,7 +17,7 @@ import type { Notice, NoticeComment } from "@/types";
 function TabletFamilyList({ familyStatus }: { familyStatus: FamilyMemberStatus[] }) {
   if (familyStatus.length === 0) return null;
   return (
-    <div className={`flex flex-col gap-1.5 border-b pb-3 ${mirror.hairline}`}>
+    <div className={`flex flex-col gap-1.5 pb-1`}>
       <span className={mirror.label}>가족</span>
       {familyStatus.map((m) => (
         <Link key={m.id} href={m.routineUrl ?? `/schedule?view=day&member=${m.id}`} className="flex items-center gap-2 py-0.5">
