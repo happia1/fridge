@@ -211,6 +211,7 @@ export default async function HomePage() {
       members={memberOptions}
       workspaceId={workspaceId}
       defaultDate={todayStr}
+      calendarHref={`${process.env.FRIDGE_DIARY_URL?.replace(/\/$/, "") ?? ""}/schedule?view=week&date=${todayStr}`}
       currentUserId={user.id}
     />
   );

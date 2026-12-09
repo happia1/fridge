@@ -22,6 +22,7 @@ export function HomeTodaySection({
   members,
   workspaceId,
   defaultDate,
+  calendarHref,
   currentUserId,
 }: {
   todaySchedules: Schedule[];
@@ -31,6 +32,7 @@ export function HomeTodaySection({
   members: { id: string; display_name: string }[];
   workspaceId: string;
   defaultDate: string;
+  calendarHref: string;
   currentUserId: string;
 }) {
   const { showToast } = useToast();
@@ -156,7 +158,7 @@ export function HomeTodaySection({
 
   return (
     <section className="flex flex-col gap-1.5">
-      <SectionLabel icon={<IconCalendar size={14} />} onAdd={() => setPickerOpen(true)} addLabel="일정 등록">
+      <SectionLabel icon={<IconCalendar size={14} />} href={calendarHref} onAdd={() => setPickerOpen(true)} addLabel="일정 등록">
         오늘 뭐하지
       </SectionLabel>
       <div>

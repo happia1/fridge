@@ -187,7 +187,7 @@ export function BoardSection({
       {/* 모바일 — 변경 없음 */}
       {layout === "mobile" && (
       <div className="flex flex-col gap-1.5">
-        <section className="flex flex-col gap-label-gap">
+        <section id="sticky-notes" className="flex flex-col gap-label-gap">
           <span className={mirror.label}>하고싶은 말</span>
           {stickers.length === 0 && (
             <p className="text-[16px] text-[var(--text-muted)]">
@@ -242,7 +242,7 @@ export function BoardSection({
           그대로 재사용 — 수정 모드도 이 패널 안에서 인라인으로 전환됨). */}
       {layout !== "mobile" && (
       <div className="flex flex-col gap-5">
-        <section className="flex flex-col gap-label-gap">
+        <section id="sticky-notes" className="flex flex-col gap-label-gap">
           <div className="flex items-center justify-between">
             <span className={mirror.label}>하고싶은 말</span>
             <button

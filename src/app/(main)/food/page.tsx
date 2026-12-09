@@ -21,9 +21,9 @@ import type { FridgeItem } from "@/types";
 export default async function FoodPage({
   searchParams,
 }: {
-  searchParams: Promise<{ date?: string }>;
+  searchParams: Promise<{ date?: string; panel?: string }>;
 }) {
-  const { date } = await searchParams;
+  const { date, panel } = await searchParams;
   const { supabase, user, workspaceId } = await requireWorkspaceContext();
 
   const selectedDate = date ?? toDateStr(new Date());
@@ -133,6 +133,7 @@ export default async function FoodPage({
               <div className="h-px w-full shrink-0 bg-border-light" />
 
               <FoodTabActions
+                openShopping={panel === "shopping"}
                 workspaceId={workspaceId}
                 fridgeItems={(fridgeItems as FridgeItem[]) ?? []}
               />
@@ -153,6 +154,8 @@ export default async function FoodPage({
         tablet={
           <div className="min-h-0 flex-1">
             <FoodTabletHome
+              key={panel === "shopping" ? "shopping" : "food"}
+              openShopping={panel === "shopping"}
               workspaceId={workspaceId}
               selectedDate={selectedDate}
               weekDates={weekDates}

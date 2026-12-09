@@ -18,6 +18,7 @@ export function HomeMealSection({
     <section className="flex flex-col gap-1.5">
       <SectionLabel
         icon={<IconToolsKitchen2 size={14} />}
+        href={`/food?date=${defaultDate}`}
         onAdd={() => router.push(`/food/add?date=${defaultDate}`)}
         addLabel="끼니 추가"
       >

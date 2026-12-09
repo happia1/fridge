@@ -1,11 +1,13 @@
 "use client";
 
-import { IconPlus } from "@tabler/icons-react";
+import Link from "next/link";
+import { IconChevronRight, IconPlus } from "@tabler/icons-react";
 import { mirror } from "@/lib/homeTheme";
 
 export function SectionLabel({
   icon,
   children,
+  href,
   onAdd,
   addLabel = "추가",
 }: {
@@ -14,15 +16,24 @@ export function SectionLabel({
    * 넘길 때 직렬화할 수 없어 런타임 에러가 남("Functions cannot be passed directly..."). */
   icon: React.ReactNode;
   children: React.ReactNode;
+  href?: string;
   onAdd?: () => void;
   addLabel?: string;
 }) {
   return (
     <div className="flex items-center justify-between">
-      <div data-section-label className={`flex items-center gap-1.5 ${mirror.label}`}>
-        {icon}
-        <span>{children}</span>
-      </div>
+      {href ? (
+        <Link href={href} data-section-label className={`flex min-h-11 items-center gap-1.5 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-honey ${mirror.label}`}>
+          {icon}
+          <span>{children}</span>
+          <IconChevronRight size={13} aria-hidden className={mirror.muted} />
+        </Link>
+      ) : (
+        <div data-section-label className={`flex items-center gap-1.5 ${mirror.label}`}>
+          {icon}
+          <span>{children}</span>
+        </div>
+      )}
       {onAdd && (
         <button
           onClick={onAdd}

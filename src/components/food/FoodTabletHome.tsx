@@ -138,6 +138,7 @@ export function FoodTabletHome({
   blockingVote,
   fridgeItems,
   cartItems,
+  openShopping = false,
 }: {
   workspaceId: string;
   selectedDate: string;
@@ -152,6 +153,7 @@ export function FoodTabletHome({
   blockingVote: MealVote | null;
   fridgeItems: FridgeItem[];
   cartItems: ShoppingItem[];
+  openShopping?: boolean;
 }) {
   const { layout } = useDeviceLayout();
   const isLandscape = layout === "tablet-landscape";
@@ -159,7 +161,7 @@ export function FoodTabletHome({
   const [items, setItems] = useState(fridgeItems);
   // 세로(아코디언)에서는 "펼쳐진 쪽", 가로(상단 탭)에서는 "선택된 탭" — 둘 다 같은
   // fridge/cart 선택 상태라 변수 하나를 공유한다.
-  const [expanded, setExpanded] = useState<"fridge" | "cart">("fridge");
+  const [expanded, setExpanded] = useState<"fridge" | "cart">(openShopping ? "cart" : "fridge");
 
   const fridgeOpen = expanded === "fridge";
   const cartActive = cartItems.filter((c) => !c.expense_id && !c.is_purchased);

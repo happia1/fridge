@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { IconFridge, IconShoppingCart } from "@tabler/icons-react";
 import { FridgeStockSheet } from "@/components/food/FridgeStockSheet";
 import { useShoppingSheet } from "@/components/shopping/ShoppingSheetContext";
@@ -12,12 +12,21 @@ import type { FridgeItem } from "@/types";
 export function FoodTabActions({
   workspaceId,
   fridgeItems,
+  openShopping = false,
 }: {
   workspaceId: string;
   fridgeItems: FridgeItem[];
+  openShopping?: boolean;
 }) {
   const [stockOpen, setStockOpen] = useState(false);
   const { open: openShoppingSheet } = useShoppingSheet();
+
+  useEffect(() => {
+    if (!openShopping) return;
+    // Let DeviceLayoutSwitch settle before opening the mobile sheet.
+    const frame = requestAnimationFrame(openShoppingSheet);
+    return () => cancelAnimationFrame(frame);
+  }, [openShopping, openShoppingSheet]);
 
   return (
     <>
