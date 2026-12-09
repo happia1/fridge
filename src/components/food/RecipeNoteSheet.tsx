@@ -7,21 +7,16 @@ import { RecipeDetailSheet } from "@/components/food/RecipeDetailSheet";
 import { getRecipeNotes, toggleRecipeFavorite, recordRecipeViewed } from "@/app/(main)/food/actions";
 import type { NormalizedRecipe } from "@/lib/foodSafetyRecipe";
 
-/** "레시피 노트"(즐겨찾기) 목록 — 태블릿 식탁 탭의 "레시피 노트 N ›" 진입점 전용. 끼니
- * 등록 화면 RecipeSearchSheet의 즐겨찾기 섹션과 같은 데이터(getRecipeNotes)/토글
- * (toggleRecipeFavorite)/행(RecipeRow)을 그대로 재사용하고, 여기서는 검색 없이 즐겨찾기
- * 목록만 보여준다. 항목을 열면 RecipeDetailSheet가 "오늘 메뉴로 추가하기"(selectedDate
- * 기준 페이지 이동) 흐름으로 이어진다 — 끼니 등록 화면 "안"이 아니라 식탁 탭에서 열렸기 때문. */
 export function RecipeNoteSheet({
   open,
   onClose,
   workspaceId,
-  selectedDate,
+  onFillFromRecipe,
 }: {
   open: boolean;
   onClose: () => void;
   workspaceId: string;
-  selectedDate: string;
+  onFillFromRecipe: (recipe: NormalizedRecipe) => void;
 }) {
   const [favorites, setFavorites] = useState<NormalizedRecipe[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -83,7 +78,10 @@ export function RecipeNoteSheet({
         recipe={detailRecipe}
         open={!!detailRecipe}
         onClose={() => setDetailRecipe(null)}
-        selectedDate={selectedDate}
+        onFillFromRecipe={(recipe) => {
+          setDetailRecipe(null);
+          onFillFromRecipe(recipe);
+        }}
       />
     </>
   );

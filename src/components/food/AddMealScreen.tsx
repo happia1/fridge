@@ -9,7 +9,6 @@ import {
   IconPhoto,
   IconBrandYoutube,
   IconLink,
-  IconSearch,
   IconLoader2,
   IconX,
 } from "@tabler/icons-react";
@@ -26,6 +25,8 @@ import { createMeal, updateMeal } from "@/app/(main)/food/actions";
 import { MEAL_TAGS } from "@/lib/mealUtils";
 import { FridgeStockSheet } from "@/components/food/FridgeStockSheet";
 import { RecentMenuSection } from "@/components/food/RecentMenuSection";
+import { RecipeSection } from "@/components/food/RecipeSection";
+import type { NormalizedRecipe } from "@/lib/foodSafetyRecipe";
 import type { FridgeItem, Meal, MealType } from "@/types";
 
 const MEAL_TYPES: MealType[] = ["집밥", "외식", "배달"];
@@ -64,6 +65,7 @@ export function AddMealScreen({
   prefillRecipeUrl,
   fridgeItems,
   existingMeal,
+  catalog,
 }: {
   workspaceId: string;
   defaultDate: string;
@@ -78,6 +80,7 @@ export function AddMealScreen({
   prefillRecipeUrl?: string;
   fridgeItems: FridgeItem[];
   existingMeal?: Meal;
+  catalog?: { recommendedRecipe: NormalizedRecipe | null; recipeNotesCount: number };
 }) {
   const { showToast } = useToast();
   const [tag, setTag] = useState(existingMeal?.tag ?? MEAL_TAGS[0]);
@@ -105,6 +108,25 @@ export function AddMealScreen({
   const [isFetchingRecipe, setIsFetchingRecipe] = useState(false);
   const [fridgeOpen, setFridgeOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const menuSectionRef = useRef<HTMLElement>(null);
+  const recipeMemoRef = useRef(prefillMemo);
+
+  const fillFromRecipe = (recipe: NormalizedRecipe) => {
+    setMainMenu(recipe.name);
+    setImageUrl(recipe.image || null);
+    setVideoId(null);
+    setRecipeTitle(null);
+    setRecipeUrl(recipe.notion?.reference || recipe.notion?.sourceUrl || recipe.notion?.pageUrl || recipe.korean?.sourceUrl || null);
+    setSelectedIngredients(recipe.ingredients);
+    if (!memo.trim() || memo === recipeMemoRef.current) {
+      const recipeMemo = recipe.steps.slice(0, 3).map((step) => step.text).join("\n");
+      recipeMemoRef.current = recipeMemo;
+      setMemo(recipeMemo);
+    }
+    menuSectionRef.current?.scrollIntoView({ block: "start" });
+    showToast("레시피를 끼니에 채웠어요.");
+  };
+
   const cameraFileInputRef = useRef<HTMLInputElement>(null);
   const albumFileInputRef = useRef<HTMLInputElement>(null);
 
@@ -270,7 +292,7 @@ export function AddMealScreen({
           )}
         </section>
 
-        <section className={`flex flex-col gap-2 ${SECTION_DIVIDER}`}>
+        <section ref={menuSectionRef} className={`flex flex-col gap-2 ${SECTION_DIVIDER}`}>
           <span className={mirror.label}>메뉴 (쉼표로 여러 개)</span>
           <div className="flex items-center gap-2">
             <button
@@ -383,31 +405,24 @@ export function AddMealScreen({
               ))}
             </div>
           )}
-          <div className="grid grid-cols-2">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <button
+              type="button"
               onClick={() => setFridgeOpen(true)}
-              className="flex items-center justify-center gap-2 py-2.5 pr-3 text-[16px] text-stone"
+              className="flex min-h-11 items-center gap-2 rounded-lg border border-border-light bg-surface px-3 text-sm text-ink"
             >
-              <IconFridge size={16} className="text-honey" />
+              <IconFridge size={16} aria-hidden />
               집에 뭐 있지
             </button>
-            {/* 레시피 찾아보기는 이제 식탁 탭 하단 "레시피" 섹션 하나로 합쳐졌다 —
-                여기서는 그 섹션이 검색 시트를 바로 연 채로 열리게 연결만 한다. */}
-            <Link
-              href={`/food?date=${defaultDate}&openRecipe=1`}
-              className="flex items-center justify-center gap-2 border-l border-border-light py-2.5 pl-3 text-[16px] text-stone"
+            <button
+              type="button"
+              onClick={() => setRecipeLinkOpen(true)}
+              className="flex min-h-11 items-center gap-1.5 text-xs text-stone"
             >
-              <IconSearch size={16} className="text-honey" />
-              레시피 찾아보기
-            </Link>
+              <IconLink size={14} aria-hidden />
+              레시피 링크 붙여넣기
+            </button>
           </div>
-          <button
-            onClick={() => setRecipeLinkOpen(true)}
-            className="flex items-center justify-center gap-1.5 self-start text-[13px] text-[var(--text-muted)]"
-          >
-            <IconLink size={13} />
-            레시피 링크 직접 붙여넣기
-          </button>
         </section>
 
         <section className={`flex flex-col gap-2 ${SECTION_DIVIDER}`}>
@@ -421,6 +436,9 @@ export function AddMealScreen({
             className="px-0 py-2 text-[14px]"
           />
         </section>
+        {catalog && (
+          <RecipeSection workspaceId={workspaceId} {...catalog} onFillFromRecipe={fillFromRecipe} />
+        )}
       </ScrollRegion>
 
       <FridgeStockSheet

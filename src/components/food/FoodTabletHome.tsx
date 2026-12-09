@@ -11,11 +11,9 @@ import { MealEmptyState } from "@/components/food/MealEmptyState";
 import { MealListSection, type MealRow } from "@/components/food/MealListSection";
 import { MealNutritionSummary } from "@/components/food/MealNutritionSummary";
 import { SuggestionSection } from "@/components/food/SuggestionSection";
-import { RecipeSection } from "@/components/food/RecipeSection";
 import { FRIDGE_CATEGORIES } from "@/components/food/FridgeStockSheet";
 import { ShoppingTabbedPanel } from "@/components/shopping/ShoppingTabbedPanel";
 import { addFridgeItem, deleteFridgeItem } from "@/app/(main)/food/actions";
-import type { NormalizedRecipe } from "@/lib/foodSafetyRecipe";
 import type { FridgeCategory, FridgeItem, MealVote, ShoppingItem } from "@/types";
 import type { WorkspaceMemberInfo } from "@/lib/members";
 
@@ -120,7 +118,7 @@ function FridgeCompartment({
 
 /** 태블릿 전용 식탁 탭 레이아웃 — fridge_tablet_suite.jsx 스펙. 좌열은 모바일 식탁 탭과
  * 완전히 같은 컴포넌트를 그대로 렌더한다(주간 스트립=WeekCalendar, 끼니 카드
- * 리스트=MealListSection, 오늘의 제안=SuggestionSection, 레시피=RecipeSection — 전부
+ * 리스트=MealListSection, 오늘의 제안=SuggestionSection — 전부
  * 태블릿 전용 재구현 없이 모바일과 동일한 데이터/컴포넌트 재사용). 우열은 가로/세로 방향에
  * 따라 구조가 다르다 — 가로: 상단 탭([집에 뭐 있지 | 뭐 사야하지])으로 선택된 쪽이 전체
  * 높이를 씀. 세로: 기존 아코디언(기본 8:2, 장바구니 탭 시 4:6) — 펼친 장바구니는
@@ -138,11 +136,6 @@ export function FoodTabletHome({
   frequentMenus,
   trackingDays,
   blockingVote,
-  recommendedRecipe,
-  recipeEnabled,
-  recipeNotesCount,
-  blogSearchEnabled,
-  autoOpenRecipeSearch = false,
   fridgeItems,
   cartItems,
 }: {
@@ -157,11 +150,6 @@ export function FoodTabletHome({
   frequentMenus: string[];
   trackingDays: number;
   blockingVote: MealVote | null;
-  recommendedRecipe: NormalizedRecipe | null;
-  recipeEnabled: boolean;
-  recipeNotesCount: number;
-  blogSearchEnabled: boolean;
-  autoOpenRecipeSearch?: boolean;
   fridgeItems: FridgeItem[];
   cartItems: ShoppingItem[];
 }) {
@@ -264,16 +252,6 @@ export function FoodTabletHome({
               </div>
             </>
           )}
-
-          <RecipeSection
-            workspaceId={workspaceId}
-            selectedDate={selectedDate}
-            recipeEnabled={recipeEnabled}
-            recommendedRecipe={recommendedRecipe}
-            recipeNotesCount={recipeNotesCount}
-            blogSearchEnabled={blogSearchEnabled}
-            autoOpenSearch={autoOpenRecipeSearch}
-          />
 
           <SuggestionSection
             workspaceId={workspaceId}
