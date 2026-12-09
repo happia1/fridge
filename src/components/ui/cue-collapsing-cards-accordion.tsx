@@ -17,7 +17,7 @@ export default function CollapsingCards({
   const active = hovered || selected || items[0]?.title;
 
   return (
-    <div className="flex h-36 gap-1 overflow-x-auto sm:h-52 sm:gap-1.5" onPointerLeave={() => setHovered("")}>
+    <div className="flex h-24 gap-1 overflow-x-auto sm:h-32 sm:gap-1.5" onPointerLeave={() => setHovered("")}>
       {items.map(({ title, image }) => (
         <button
           key={title}

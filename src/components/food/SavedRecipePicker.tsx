@@ -1,15 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { IconHeart, IconHeartFilled, IconPlus, IconToolsKitchen2, IconX } from "@tabler/icons-react";
+import { useCallback, useEffect, useState } from "react";
+import { IconHeart, IconHeartFilled, IconPlus, IconToolsKitchen2 } from "@tabler/icons-react";
 import { getSavedRecipes, setSavedRecipeFavorite } from "@/app/(main)/food/actions";
 import { useToast } from "@/components/ui/Toast";
+import CarouselCards from "@/components/ui/carousel-cards";
 import CollapsingCards from "@/components/ui/cue-collapsing-cards-accordion";
 import { RecipeDetailSheet } from "@/components/food/RecipeDetailSheet";
 import type { NormalizedRecipe } from "@/lib/foodSafetyRecipe";
-
-const PREVIEW_COUNT = 6;
-const PAGE_SIZE = 12;
 
 const styleAliases: Record<string, string> = {
   Korean: "한식", Chinese: "중식", Japanese: "일식", Vietnamese: "베트남 요리",
@@ -46,10 +44,6 @@ export function SavedRecipePicker({ onFillFromRecipe }: { onFillFromRecipe: (rec
   const [query, setQuery] = useState("");
   const [values, setValues] = useState<Partial<Record<(typeof filters)[number]["key"], string>>>({});
   const [style, setStyle] = useState("");
-  const [page, setPage] = useState(1);
-  const [catalogOpen, setCatalogOpen] = useState(false);
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const pageScrollRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<NormalizedRecipe | null>(null);
 
   const loadRecipes = useCallback(async () => {
@@ -111,15 +105,8 @@ export function SavedRecipePicker({ onFillFromRecipe }: { onFillFromRecipe: (rec
       .some((value) => value.toLowerCase().includes(term))
   ).sort((a, b) => Number(b.isFavorite) - Number(a.isFavorite));
 
-  const pageCount = Math.max(1, Math.ceil((results?.length ?? 0) / PAGE_SIZE));
-
-  function changePage(next: number) {
-    setPage(next);
-    pageScrollRef.current?.scrollTo({ top: 0 });
-  }
-
   const renderCards = (items: NonNullable<typeof results>) => (
-    <ul aria-label="레시피 카드 목록" className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-[repeat(auto-fill,minmax(158px,1fr))]">
+    <CarouselCards key={JSON.stringify([style, term, values])}>
       {items.map((recipe) => {
         const style = recipeStyle(recipe);
         const minutes = recipe.notion?.totalMinutes;
@@ -130,7 +117,7 @@ export function SavedRecipePicker({ onFillFromRecipe }: { onFillFromRecipe: (rec
               <span className="pointer-events-none absolute left-1.5 right-12 top-1.5 z-10 w-fit max-w-[calc(100%-3.5rem)] truncate rounded-md bg-cream px-2 py-1 text-xs font-medium text-ink">
                 {style}
               </span>
-              <span className="flex aspect-[5/3] w-full items-center justify-center overflow-hidden bg-cream text-stone">
+              <span className="flex h-[76px] sm:h-24 w-full items-center justify-center overflow-hidden bg-cream text-stone">
                 {recipe.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={recipe.image} alt="" loading="lazy" className="h-full w-full object-cover" />
@@ -154,7 +141,7 @@ export function SavedRecipePicker({ onFillFromRecipe }: { onFillFromRecipe: (rec
               </span>
               <button
                 type="button"
-                onClick={() => { dialogRef.current?.close(); onFillFromRecipe(recipe); }}
+                onClick={() => onFillFromRecipe(recipe)}
                 aria-label={`${recipe.name}, 끼니 추가`}
                 className="flex min-h-11 shrink-0 items-center gap-0.5 text-xs font-medium text-honey focus-visible:outline focus-visible:outline-2 focus-visible:outline-honey"
               >
@@ -165,7 +152,7 @@ export function SavedRecipePicker({ onFillFromRecipe }: { onFillFromRecipe: (rec
           </li>
         );
       })}
-    </ul>
+    </CarouselCards>
   );
 
   const detail = (
@@ -175,18 +162,17 @@ export function SavedRecipePicker({ onFillFromRecipe }: { onFillFromRecipe: (rec
       onClose={() => setSelected(null)}
       onFillFromRecipe={(recipe) => {
         setSelected(null);
-        dialogRef.current?.close();
         onFillFromRecipe(recipe);
       }}
     />
   );
 
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-2">
       {styleCards.length > 0 && (
         <>
           <CollapsingCards items={styleCards} selected={style} onSelect={(value) => setStyle(style === value ? "" : value)} />
-          {style && <button type="button" onClick={() => setStyle("")} className="min-h-11 self-start text-sm text-stone">모든 스타일 보기</button>}
+
         </>
       )}
       <input
@@ -198,7 +184,9 @@ export function SavedRecipePicker({ onFillFromRecipe }: { onFillFromRecipe: (rec
         className="min-h-11 w-full rounded-xl border border-border-light bg-cream px-3 text-base text-ink"
       />
       {recipes && recipes.length > 0 && (
-        <div className="grid grid-cols-2 gap-2">
+        <details>
+          <summary className="flex min-h-9 cursor-pointer items-center text-xs text-stone">태그 · 소요시간 필터</summary>
+          <div className="grid grid-cols-2 gap-2">
           {filters.map((filter) => {
             const time = "time" in filter;
             const options = Array.from(new Set(recipes.flatMap(filter.values)))
@@ -218,7 +206,8 @@ export function SavedRecipePicker({ onFillFromRecipe }: { onFillFromRecipe: (rec
               </label>
             );
           })}
-        </div>
+          </div>
+        </details>
       )}
       {error ? (
         <button type="button" onClick={loadRecipes} className="min-h-11 text-sm text-stone">
@@ -230,59 +219,8 @@ export function SavedRecipePicker({ onFillFromRecipe }: { onFillFromRecipe: (rec
         <p role="status" className="py-4 text-sm text-stone">
           {recipes?.length ? "검색과 필터에 맞는 레시피가 없어요." : "가져온 레시피가 없어요."}
         </p>
-      ) : (
-        <>
-          {renderCards(results.slice(0, PREVIEW_COUNT))}
-          {results.length > PREVIEW_COUNT && (
-            <button
-              type="button"
-              onClick={() => {
-                changePage(1);
-                setCatalogOpen(true);
-                dialogRef.current?.showModal();
-              }}
-              className="min-h-11 w-full rounded-xl border border-border-light text-sm font-medium text-ink"
-            >
-              더 보기 ({results.length}개)
-            </button>
-          )}
-        </>
-      )}
-      <dialog
-        ref={dialogRef}
-        aria-labelledby="recipe-pages-heading"
-        onClose={() => { setCatalogOpen(false); setSelected(null); }}
-        onCancel={(event) => {
-          if (selected) {
-            event.preventDefault();
-            setSelected(null);
-          }
-        }}
-        className="fixed inset-0 m-auto max-h-none w-[calc(100%-1.5rem)] max-w-3xl overflow-visible rounded-2xl bg-surface text-ink backdrop:bg-black/60"
-      >
-        {catalogOpen && (
-          <>
-            <div className="flex max-h-[85dvh] min-h-0 flex-col overflow-hidden rounded-2xl">
-              <header className="flex items-center justify-between gap-3 border-b border-border-light px-4 py-2">
-                <h3 id="recipe-pages-heading" className="text-base font-semibold">{style || "전체 레시피"} · {results?.length ?? 0}개</h3>
-                <button type="button" onClick={() => dialogRef.current?.close()} aria-label="레시피 목록 닫기" className="grid size-11 place-items-center">
-                  <IconX size={20} aria-hidden />
-                </button>
-              </header>
-              <div ref={pageScrollRef} className="min-h-0 overflow-y-auto p-3">
-                {renderCards(results?.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE) ?? [])}
-              </div>
-              <nav aria-label="레시피 페이지" className="flex items-center justify-between border-t border-border-light px-4 py-1 text-sm">
-                <button type="button" disabled={page === 1} onClick={() => changePage(page - 1)} className="min-h-11 px-2 disabled:opacity-40">이전</button>
-                <span aria-live="polite" className="tabular-nums text-stone">{page} / {pageCount}</span>
-                <button type="button" disabled={page >= pageCount} onClick={() => changePage(page + 1)} className="min-h-11 px-2 disabled:opacity-40">다음</button>
-              </nav>
-            </div>
-            {detail}
-          </>
-        )}
-      </dialog>
-      {!catalogOpen && detail}
+      ) : renderCards(results)}
+      {detail}
     </div>
   );
 }
