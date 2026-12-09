@@ -3,9 +3,10 @@ import { requireWorkspaceContext, getNutritionDisplayEnabled } from "@/lib/works
 import { getWeekDates, toDateStr } from "@/lib/date";
 import { getFrequentMenus } from "@/lib/mealUtils";
 import { getWorkspaceMembers } from "@/lib/members.server";
-import { getMealTrackingDayCount } from "@/app/(main)/food/actions";
+import { getTopFrequentMenus } from "@/app/(main)/food/actions";
 import { WeekCalendar } from "@/components/food/WeekCalendar";
 import { MealVoteCard } from "@/components/food/MealVoteCard";
+import { FrequentMenuSection } from "@/components/food/FrequentMenuSection";
 import { SuggestionSection } from "@/components/food/SuggestionSection";
 import { MealListSection, type MealRow } from "@/components/food/MealListSection";
 import { TabPageFrame } from "@/components/ui/TabPageFrame";
@@ -29,7 +30,7 @@ export default async function FoodPage({
     { data: dayMeals },
     { data: mealHistory },
     { data: voteRows },
-    trackingDays,
+    topMenus,
     nutritionEnabled,
   ] = await Promise.all([
     getWorkspaceMembers(workspaceId),
@@ -59,7 +60,7 @@ export default async function FoodPage({
       .eq("date", selectedDate)
       .order("created_at", { ascending: false })
       .limit(1),
-    getMealTrackingDayCount(workspaceId),
+    getTopFrequentMenus(workspaceId).catch(() => null),
     getNutritionDisplayEnabled(workspaceId),
   ]);
 
@@ -101,10 +102,9 @@ export default async function FoodPage({
           workspaceId={workspaceId}
           selectedDate={selectedDate}
           frequentMenus={frequentMenus}
-          trackingDays={trackingDays}
           activeVote={blockingVote}
         />
-
+        <FrequentMenuSection menus={topMenus} selectedDate={selectedDate} />
       </ScrollRegion>
     </TabPageFrame>
   );

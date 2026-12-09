@@ -1,100 +1,35 @@
-"use client";
+import Link from "next/link";
+import { IconToolsKitchen2 } from "@tabler/icons-react";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { IconChevronRight } from "@tabler/icons-react";
-import { getTopFrequentMenus } from "@/app/(main)/food/actions";
-
-// 한 바퀴 도는 데 걸리는 시간 — 너무 빠르면 정신없고 너무 느리면 안 움직이는 것처럼 보임.
-const MARQUEE_DURATION_S = 32;
-
-function MarqueeRow({ menus, onSelect }: { menus: string[]; onSelect: (menu: string) => void }) {
-  const [playing, setPlaying] = useState(true);
-
-  if (menus.length === 0) return null;
-
-  // 콘텐츠를 두 벌 이어 붙이고 -50%까지 옮기면 이음매 없이 반복되는 것처럼 보인다.
-  const loopMenus = [...menus, ...menus];
-
-  return (
-    <div
-      className="scrollbar-hide overflow-x-auto"
-      onTouchStart={() => setPlaying(false)}
-      onPointerDown={() => setPlaying(false)}
-    >
-      <div
-        className="flex w-max gap-2"
-        style={{
-          animation: `marquee ${MARQUEE_DURATION_S}s linear infinite`,
-          animationPlayState: playing ? "running" : "paused",
-        }}
-      >
-        {loopMenus.map((menu, i) => (
-          <button
-            key={`${menu}-${i}`}
-            onClick={() => onSelect(menu)}
-            className="shrink-0 rounded-full border border-border-light px-3 py-1.5 text-[14px] text-ink"
-          >
-            {menu}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/** "늘 먹던 걸로"를 대체 — 기본은 "자주 찾는 메뉴 ▸" 라벨만 보이는 접힘 상태, 펼치면 그동안
- * 등록된 메뉴 전체를 빈도순으로 2줄 마퀴로 흘려 보여준다. 자동으로 오른쪽→왼쪽 스크롤하다가
- * 사용자가 터치하는 순간 그 자리에서 멈추고(스크롤 위치 점프 없이) 좌우 스와이프로 직접
- * 탐색 가능한 일반 가로 스크롤로 바뀐다. 메뉴를 탭하면 그 이름을 프리필한 끼니 등록 화면으로
- * 이동(즉시 등록이 아니라 사용자가 확인 후 등록하도록). */
 export function FrequentMenuSection({
-  workspaceId,
+  menus,
   selectedDate,
 }: {
-  workspaceId: string;
+  menus: string[] | null;
   selectedDate: string;
 }) {
-  const router = useRouter();
-  const [expanded, setExpanded] = useState(false);
-  const [menus, setMenus] = useState<string[] | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    getTopFrequentMenus(workspaceId).then((result) => {
-      if (!cancelled) setMenus(result);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [workspaceId]);
-
-  if (menus !== null && menus.length === 0) return null;
-
-  const rowA = (menus ?? []).filter((_, i) => i % 2 === 0);
-  const rowB = (menus ?? []).filter((_, i) => i % 2 === 1);
-
-  const handleSelect = (menu: string) => {
-    router.push(`/food/add?date=${selectedDate}&menu=${encodeURIComponent(menu)}`);
-  };
-
   return (
-    // w-full: 부모(MealEmptyState)가 items-center라 명시적 너비가 없으면 이 컨테이너가
-    // 콘텐츠 크기로 줄어들어 아래 마퀴의 overflow-x-auto가 잘라낼 기준 폭 자체를 못 잡는다.
-    <div className="flex w-full flex-col items-center gap-2">
-      <button
-        onClick={() => setExpanded((v) => !v)}
-        className="flex items-center gap-0.5 text-[13px] text-[var(--text-muted)]"
-      >
+    <section className="flex min-w-0 shrink-0 flex-col gap-3 border-b border-border-light py-3">
+      <h2 className="flex items-center gap-1.5 text-base font-medium text-ink">
+        <IconToolsKitchen2 size={14} aria-hidden />
         자주 찾는 메뉴
-        <IconChevronRight size={11} className={expanded ? "rotate-90" : ""} />
-      </button>
-      {expanded && (
-        <div className="flex w-full flex-col gap-2">
-          <MarqueeRow menus={rowA} onSelect={handleSelect} />
-          <MarqueeRow menus={rowB} onSelect={handleSelect} />
-        </div>
+      </h2>
+      {menus?.length ? (
+        <ul className="flex flex-wrap gap-2">
+          {menus.map((menu) => (
+            <li key={menu} className="min-w-0 max-w-full">
+              <Link
+                href={`/food/add?${new URLSearchParams({ date: selectedDate, menu })}`}
+                className="flex min-h-11 items-center break-keep rounded-md border border-border-light px-3 text-sm text-ink [overflow-wrap:anywhere] hover:border-stone focus-visible:outline focus-visible:outline-2 focus-visible:outline-honey"
+              >
+                {menu}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-stone">{menus ? "아직 기록된 메뉴가 없어요." : "메뉴를 불러오지 못했어요."}</p>
       )}
-    </div>
+    </section>
   );
 }

@@ -4,7 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { buildCandidatePool } from "@/lib/mealUtils";
 import { MealDecisionSheet } from "@/components/food/MealDecisionSheet";
-import { FrequentMenuSection } from "@/components/food/FrequentMenuSection";
 import type { MealVote } from "@/types";
 
 export function MealEmptyState({
@@ -37,7 +36,6 @@ export function MealEmptyState({
           대신 골라줘
         </button>
       </div>
-      <FrequentMenuSection workspaceId={workspaceId} selectedDate={selectedDate} />
       <MealDecisionSheet
         open={decisionOpen}
         onClose={() => setDecisionOpen(false)}
