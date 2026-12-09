@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { requireWorkspaceContext, getNutritionDisplayEnabled } from "@/lib/workspace";
 import { getWeekDates, toDateStr } from "@/lib/date";
 import { getFrequentMenus } from "@/lib/mealUtils";
@@ -6,13 +7,9 @@ import { getMealTrackingDayCount } from "@/app/(main)/food/actions";
 import { WeekCalendar } from "@/components/food/WeekCalendar";
 import { MealVoteCard } from "@/components/food/MealVoteCard";
 import { SuggestionSection } from "@/components/food/SuggestionSection";
-import { FoodTabActions } from "@/components/food/FoodTabActions";
 import { MealListSection, type MealRow } from "@/components/food/MealListSection";
-import { FoodTabletHome } from "@/components/food/FoodTabletHome";
-import { DeviceLayoutSwitch } from "@/components/ui/DeviceLayoutSwitch";
 import { TabPageFrame } from "@/components/ui/TabPageFrame";
 import { ScrollRegion } from "@/components/ui/ScrollRegion";
-import type { FridgeItem } from "@/types";
 
 export default async function FoodPage({
   searchParams,
@@ -20,6 +17,7 @@ export default async function FoodPage({
   searchParams: Promise<{ date?: string; panel?: string }>;
 }) {
   const { date, panel } = await searchParams;
+  if (panel === "shopping") redirect("/shopping");
   const { supabase, user, workspaceId } = await requireWorkspaceContext();
 
   const selectedDate = date ?? toDateStr(new Date());
@@ -31,7 +29,6 @@ export default async function FoodPage({
     { data: dayMeals },
     { data: mealHistory },
     { data: voteRows },
-    { data: fridgeItems },
     trackingDays,
     nutritionEnabled,
   ] = await Promise.all([
@@ -62,11 +59,6 @@ export default async function FoodPage({
       .eq("date", selectedDate)
       .order("created_at", { ascending: false })
       .limit(1),
-    supabase
-      .from("fridge_item")
-      .select("*")
-      .eq("workspace_id", workspaceId)
-      .order("created_at", { ascending: false }),
     getMealTrackingDayCount(workspaceId),
     getNutritionDisplayEnabled(workspaceId),
   ]);
@@ -78,74 +70,41 @@ export default async function FoodPage({
   const blockingVote = todayVote && !todayVote.is_closed ? todayVote : null;
 
   return (
-    <TabPageFrame className="gap-4 px-4 pt-6">
-      <DeviceLayoutSwitch
-        landscapeOnly
-        mobile={
-          <>
-            <div className="shrink-0">
-              <WeekCalendar
-                weekDates={weekDates}
-                selectedDate={selectedDate}
-                datesWithMeals={datesWithMeals}
-              />
-            </div>
+    <TabPageFrame className="mx-auto w-full max-w-4xl gap-4 px-4 pt-6">
+      <div className="shrink-0">
+        <WeekCalendar
+          weekDates={weekDates}
+          selectedDate={selectedDate}
+          datesWithMeals={datesWithMeals}
+        />
+      </div>
 
-            <ScrollRegion className="flex flex-col gap-4 pb-6">
-              {todayVote && (
-                <MealVoteCard vote={todayVote} workspaceId={workspaceId} currentUserId={user.id} />
-              )}
+      <ScrollRegion className="flex flex-col gap-4 pb-6">
+        {todayVote && (
+          <MealVoteCard vote={todayVote} workspaceId={workspaceId} currentUserId={user.id} />
+        )}
 
-              <MealListSection
-                key={selectedDate}
-                meals={(dayMeals ?? []) as MealRow[]}
-                members={members}
-                currentUserId={user.id}
-                nutritionEnabled={nutritionEnabled}
-                workspaceId={workspaceId}
-                selectedDate={selectedDate}
-                frequentMenus={frequentMenus}
-                activeVote={blockingVote}
-              />
+        <MealListSection
+          key={selectedDate}
+          meals={(dayMeals ?? []) as MealRow[]}
+          members={members}
+          currentUserId={user.id}
+          nutritionEnabled={nutritionEnabled}
+          workspaceId={workspaceId}
+          selectedDate={selectedDate}
+          frequentMenus={frequentMenus}
+          activeVote={blockingVote}
+        />
 
-              <FoodTabActions
-                openShopping={panel === "shopping"}
-                workspaceId={workspaceId}
-                fridgeItems={(fridgeItems as FridgeItem[]) ?? []}
-              />
+        <SuggestionSection
+          workspaceId={workspaceId}
+          selectedDate={selectedDate}
+          frequentMenus={frequentMenus}
+          trackingDays={trackingDays}
+          activeVote={blockingVote}
+        />
 
-              <SuggestionSection
-                workspaceId={workspaceId}
-                selectedDate={selectedDate}
-                frequentMenus={frequentMenus}
-                trackingDays={trackingDays}
-                activeVote={blockingVote}
-              />
-
-            </ScrollRegion>
-          </>
-        }
-        tablet={
-          <div className="min-h-0 flex-1">
-            <FoodTabletHome
-              key={panel === "shopping" ? "shopping" : "food"}
-              openShopping={panel === "shopping"}
-              workspaceId={workspaceId}
-              selectedDate={selectedDate}
-              weekDates={weekDates}
-              datesWithMeals={datesWithMeals}
-              dayMeals={(dayMeals ?? []) as MealRow[]}
-              members={members}
-              currentUserId={user.id}
-              nutritionEnabled={nutritionEnabled}
-              frequentMenus={frequentMenus}
-              trackingDays={trackingDays}
-              blockingVote={blockingVote}
-              fridgeItems={(fridgeItems as FridgeItem[]) ?? []}
-            />
-          </div>
-        }
-      />
+      </ScrollRegion>
     </TabPageFrame>
   );
 }

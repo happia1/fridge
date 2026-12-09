@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconHome, IconToolsKitchen2, IconCalendar, IconLayoutBoard, IconChecklist, IconNotebook } from "@tabler/icons-react";
+import { IconHome, IconToolsKitchen2, IconCalendar, IconLayoutBoard, IconChecklist, IconNotebook, IconShoppingCart } from "@tabler/icons-react";
 import { mirror } from "@/lib/homeTheme";
 
 const TABS = [
   { href: "/home", label: "홈", icon: IconHome },
   { href: "/food", label: "식탁", icon: IconToolsKitchen2 },
+  { href: "/shopping", label: "장바구니", icon: IconShoppingCart },
   { href: "/board", label: "게시판", icon: IconLayoutBoard },
 ];
 

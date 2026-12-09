@@ -30,7 +30,7 @@ export function HomeShoppingSection({ shoppingItems }: { shoppingItems: Shopping
 
   return (
     <section className="flex min-w-0 flex-col gap-1.5">
-      <SectionLabel icon={<IconShoppingCart size={14} />} href="/food?panel=shopping" onAdd={openShoppingSheet} addLabel="장바구니 열기">
+      <SectionLabel icon={<IconShoppingCart size={14} />} href="/shopping" onAdd={openShoppingSheet} addLabel="장바구니 열기">
         장바구니
       </SectionLabel>
       {preview.length ? (
