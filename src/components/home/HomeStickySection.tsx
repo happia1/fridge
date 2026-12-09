@@ -11,11 +11,6 @@ import type { WorkspaceMemberInfo } from "@/lib/members";
 
 const STICKY_PREVIEW_COUNT = 3;
 
-/** "하고싶은 말" 홈 위젯 — 최근 등록순(상위 쿼리가 이미 created_at desc로 내려줌) 상위 3개를
- * "오늘 뭐먹지"(MealSummaryCard)와 같은 스냅 캐러셀로 좌우 슬라이드. 이미지·작성자 모두
- * 왼쪽 정렬(예전엔 이미지가 오른쪽 끝, 작성자가 self-end로 오른쪽 정렬이었음). 스티커 탭 시
- * 게시판 탭으로 이동하지 않고 홈 위에서 바로 상세 팝업(NoticeDetailSheet, 게시판과 동일
- * 컴포넌트) — 닫으면 홈에 그대로 남는다. */
 export function HomeStickySection({
   workspaceId,
   currentUserId,
@@ -32,7 +27,10 @@ export function HomeStickySection({
   const [index, setIndex] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const previewStickers = stickers.slice(0, STICKY_PREVIEW_COUNT);
+  const pages = Array.from(
+    { length: Math.ceil(stickers.length / STICKY_PREVIEW_COUNT) },
+    (_, page) => stickers.slice(page * STICKY_PREVIEW_COUNT, (page + 1) * STICKY_PREVIEW_COUNT)
+  );
 
   const handleScroll = () => {
     const el = containerRef.current;
@@ -45,45 +43,59 @@ export function HomeStickySection({
       <SectionLabel icon={<IconNote size={14} />} onAdd={() => setAddingSticker(true)} addLabel="하고싶은 말 작성">
         하고싶은 말
       </SectionLabel>
-      <div className="pl-section-indent">
-        {previewStickers.length === 0 ? (
+      <div className="min-w-0 pl-section-indent">
+        {pages.length === 0 ? (
           <p className={`text-[14px] ${mirror.muted}`}>등록된 하고싶은 말이 없어요</p>
         ) : (
           <div className="flex flex-col gap-1.5">
             <div
               ref={containerRef}
               onScroll={handleScroll}
-              className="scrollbar-hide flex snap-x snap-mandatory overflow-x-auto"
+              aria-label="하고싶은 말 목록"
+              tabIndex={pages.length > 1 ? 0 : undefined}
+              className={pages.length > 1 ? "scrollbar-hide flex snap-x snap-mandatory overflow-x-auto" : ""}
             >
-              {previewStickers.map((s) => {
-                const author = membersById[s.created_by ?? ""];
-                return (
-                  <button
-                    key={s.id}
-                    onClick={() => setDetailNotice(s)}
-                    className="flex w-full shrink-0 snap-center flex-col items-start gap-1 text-left"
-                  >
-                    {s.image_url && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={s.image_url} alt="" className="h-10 w-full rounded object-cover" />
-                    )}
-                    <span className={`line-clamp-2 text-[16px] ${mirror.secondary}`}>{s.content}</span>
-                    <span className={`text-[13px] ${mirror.muted}`}>
-                      {author?.display_name ?? "가족"}
-                    </span>
-                  </button>
-                );
-              })}
+              {pages.map((page) => (
+                <ul key={page[0].id} className="w-full min-w-0 shrink-0 snap-start divide-y divide-border-light">
+                  {page.map((note) => (
+                    <li key={note.id}>
+                      <button
+                        type="button"
+                        onClick={() => setDetailNotice(note)}
+                        className="flex min-h-11 w-full min-w-0 items-center gap-2 py-2 text-left focus-visible:outline focus-visible:-outline-offset-2 focus-visible:outline-honey"
+                      >
+                        {note.image_url && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={note.image_url} alt="" loading="lazy" className="size-10 shrink-0 rounded object-cover" />
+                        )}
+                        <span className="min-w-0 flex-1">
+                          <span className={`line-clamp-2 break-words text-sm ${mirror.secondary}`}>{note.content}</span>
+                          <span className={`block truncate text-xs ${mirror.muted}`}>
+                            {membersById[note.created_by ?? ""]?.display_name ?? "가족"}
+                          </span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ))}
             </div>
-            {previewStickers.length > 1 && (
-              <div className="flex gap-1.5">
-                {previewStickers.map((s, i) => (
-                  <span
-                    key={s.id}
-                    className={`h-1.5 rounded-full transition-all ${
-                      i === index ? "w-4 bg-honey" : `w-1.5 ${mirror.hairlineBg}`
-                    }`}
-                  />
+            {pages.length > 1 && (
+              <div className="flex flex-wrap">
+                {pages.map((page, i) => (
+                  <button
+                    key={page[0].id}
+                    type="button"
+                    aria-label={`하고싶은 말 ${i + 1}페이지`}
+                    aria-current={i === index ? "page" : undefined}
+                    onClick={() => {
+                      const container = containerRef.current;
+                      container?.scrollTo({ left: i * container.clientWidth });
+                    }}
+                    className="grid size-11 place-items-center rounded-md focus-visible:outline focus-visible:outline-honey"
+                  >
+                    <span className={`h-1.5 rounded-full ${i === index ? "w-4 bg-honey" : `w-1.5 ${mirror.hairlineBg}`}`} />
+                  </button>
                 ))}
               </div>
             )}
