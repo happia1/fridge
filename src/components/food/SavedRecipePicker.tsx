@@ -8,7 +8,7 @@ import { MenuCardPreview } from "./MenuCardPreview";
 import CarouselCards from "@/components/ui/carousel-cards";
 import CollapsingCards from "@/components/ui/cue-collapsing-cards-accordion";
 import { RecipeDetailSheet } from "@/components/food/RecipeDetailSheet";
-import type { NormalizedRecipe } from "@/lib/foodSafetyRecipe";
+import { recipeTime, type NormalizedRecipe } from "@/lib/foodSafetyRecipe";
 
 const styleAliases: Record<string, string> = {
   Korean: "한식", Chinese: "중식", Japanese: "일식", Vietnamese: "베트남 요리",
@@ -30,7 +30,7 @@ const searchableFilters = [
   { key: "cuisine", label: "요리 스타일", values: (r: NormalizedRecipe) => [recipeStyle(r), ...(r.notion?.cuisines ?? [])] },
   { key: "credit", label: "크레딧", values: (r: NormalizedRecipe) => r.korean ? ["식품안전나라"] : r.notion?.credit ? [r.notion.credit] : [] },
   { key: "prep", label: "준비 시간", values: (r: NormalizedRecipe) => r.notion?.prepMinutes != null ? [String(r.notion.prepMinutes)] : [], time: true },
-  { key: "total", label: "총 소요시간", values: (r: NormalizedRecipe) => r.notion?.totalMinutes != null ? [String(r.notion.totalMinutes)] : [], time: true },
+  { key: "total", label: "총 소요시간", values: (r: NormalizedRecipe) => recipeTime(r).minutes != null ? [String(recipeTime(r).minutes)] : [], time: true },
   { key: "favorite", label: "즐겨찾기", values: (r: NormalizedRecipe) => r.notion?.favorite ? ["즐겨찾기"] : [] },
 ] as const;
 
@@ -110,7 +110,7 @@ export function SavedRecipePicker({ onFillFromRecipe }: { onFillFromRecipe: (rec
     <CarouselCards key={JSON.stringify([style, term, values])}>
       {items.map((recipe) => {
         const style = recipeStyle(recipe);
-        const minutes = recipe.notion?.totalMinutes;
+        const time = recipeTime(recipe);
         const Heart = recipe.isFavorite ? IconHeartFilled : IconHeart;
         return (
           <li key={`${recipe.korean ? "korean" : "notion"}:${recipe.id}`} className="relative flex min-w-0 flex-col overflow-hidden rounded-lg border border-border-light focus-within:border-honey">
@@ -132,7 +132,7 @@ export function SavedRecipePicker({ onFillFromRecipe }: { onFillFromRecipe: (rec
             </button>
             <div className="flex items-center justify-between gap-1 border-t border-border-light px-2">
               <span className="text-xs tabular-nums text-stone">
-                {minutes != null ? `${minutes}분` : "시간 미등록"}
+                {time.label}
               </span>
               <button
                 type="button"

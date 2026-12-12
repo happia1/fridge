@@ -46,12 +46,15 @@ export interface NormalizedRecipe {
     credit?: string | null;
     prepMinutes?: number | null;
     totalMinutes?: number | null;
+    estimatedTime?: boolean;
     favorite?: boolean;
     measuredIngredients?: string[];
     quantitySource?: { url: string; related?: boolean; servings?: string };
     originalSteps?: string[];
   };
   korean?: {
+    totalMinutes?: number;
+    estimatedTime?: boolean;
     tags: string[];
     kcal: number;
     servingGrams: number | null;
@@ -198,4 +201,10 @@ export async function getDailyRecommendedRecipe(seedDate: string): Promise<Norma
 
   const { rows } = await fetchRows(index, index);
   return rows[0] ? normalize(rows[0]) : null;
+}
+
+export function recipeTime(recipe: NormalizedRecipe) {
+  const metadata = recipe.korean?.totalMinutes != null ? recipe.korean : recipe.notion;
+  const minutes = metadata?.totalMinutes;
+  return { minutes, label: minutes == null ? "시간 미등록" : `${metadata?.estimatedTime ? "약 " : ""}${minutes}분` };
 }

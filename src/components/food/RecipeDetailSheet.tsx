@@ -6,7 +6,7 @@ import { IconLoader2 } from "@tabler/icons-react";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { useToast } from "@/components/ui/Toast";
 import { copyRecipeImageToStorage } from "@/app/(main)/food/actions";
-import type { NormalizedRecipe } from "@/lib/foodSafetyRecipe";
+import { recipeTime, type NormalizedRecipe } from "@/lib/foodSafetyRecipe";
 
 const MEMO_STEP_COUNT = 3;
 
@@ -130,7 +130,7 @@ export function RecipeDetailSheet({
                 ["요리 스타일", recipe.notion.cuisines?.join(" · ")],
                 ["크레딧", recipe.notion.credit],
                 ["준비 시간", recipe.notion.prepMinutes != null ? `${recipe.notion.prepMinutes}분` : null],
-                ["총 소요시간", recipe.notion.totalMinutes != null ? `${recipe.notion.totalMinutes}분` : null],
+                ["총 소요시간", recipeTime(recipe).minutes != null ? recipeTime(recipe).label : null],
                 ["태그", recipe.notion.tags.join(" · ")],
               ] as const).filter(([, value]) => value).map(([label, value]) => (
                 <div key={label} className="flex gap-1.5"><dt>{label}</dt><dd className="font-medium text-ink">{value}</dd></div>
@@ -140,6 +140,10 @@ export function RecipeDetailSheet({
 
           {recipe.korean && (
             <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-xl bg-cream p-3 text-sm text-ink">
+              <div>
+                <dt>요리 스타일</dt><dd className="font-semibold">한식</dd>
+              </div>
+              <div><dt>총 소요시간</dt><dd className="font-semibold">{recipeTime(recipe).label}</dd></div>
               <div>
                 <dt>열량</dt>
                 <dd className="font-semibold">{recipe.korean.kcal} kcal</dd>
