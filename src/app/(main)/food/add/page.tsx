@@ -1,5 +1,3 @@
-import { getRecipeNotes } from "@/app/(main)/food/actions";
-import { getDailyRecommendedRecipe, isFoodSafetyRecipeEnabled } from "@/lib/foodSafetyRecipe";
 import { requireWorkspaceContext } from "@/lib/workspace";
 import { toDateStr } from "@/lib/date";
 import { notFound } from "next/navigation";
@@ -26,15 +24,8 @@ export default async function AddMealPage({
   const { date, menu, recipeImage, recipeIngredients, recipeMemo, notionRecipe, koreanRecipe } = await searchParams;
   const { supabase, workspaceId } = await requireWorkspaceContext();
 
-  const [{ data: fridgeItems }, recommendedRecipe, recipeNotes] = await Promise.all([
-    supabase
-      .from("fridge_item")
-      .select("*")
-      .eq("workspace_id", workspaceId)
-      .order("created_at", { ascending: false }),
-    isFoodSafetyRecipeEnabled() ? getDailyRecommendedRecipe(toDateStr(new Date())).catch(() => null) : null,
-    getRecipeNotes(workspaceId).catch(() => ({ favorites: [], recent: [] })),
-  ]);
+  const { data: fridgeItems } = await supabase.from("fridge_item").select("*")
+    .eq("workspace_id", workspaceId).order("created_at", { ascending: false });
 
   let recipe: NormalizedRecipe | undefined;
   const savedRecipeId = koreanRecipe ?? notionRecipe;
@@ -54,7 +45,6 @@ export default async function AddMealPage({
   return (
     <AddMealScreen
       workspaceId={workspaceId}
-      catalog={{ recommendedRecipe, recipeNotesCount: recipeNotes.favorites.length }}
       defaultDate={date ?? toDateStr(new Date())}
       defaultMenu={recipe?.name ?? menu}
       prefillImageUrl={recipe?.image ?? recipeImage}

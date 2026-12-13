@@ -12,19 +12,19 @@ export function RecipeSection({
   workspaceId,
   recommendedRecipe,
   recipeNotesCount,
-  onFillFromRecipe,
+  selectedDate,
 }: {
   workspaceId: string;
   recommendedRecipe: NormalizedRecipe | null;
   recipeNotesCount: number;
-  onFillFromRecipe: (recipe: NormalizedRecipe) => void;
+  selectedDate: string;
 }) {
   const [recipeOpen, setRecipeOpen] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
   return (
-    <section aria-labelledby="recipe-catalog-heading" className="flex min-w-0 flex-col gap-3 border-t border-border-light pt-4">
+    <section aria-labelledby="recipe-catalog-heading" className="flex min-w-0 flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-x-3">
-        <h2 id="recipe-catalog-heading" className="scroll-mt-16 text-base font-semibold text-ink">레시피북</h2>
+        <h1 id="recipe-catalog-heading" className="text-[22px] font-semibold text-ink">레시피북</h1>
         <button type="button" onClick={() => setNotesOpen(true)} className="min-h-11 text-xs font-medium text-stone">
           레시피 노트 {recipeNotesCount}
         </button>
@@ -40,26 +40,20 @@ export function RecipeSection({
           <span className="truncate">{recommendedRecipe.name}</span>
         </button>
       )}
-      <SavedRecipePicker onFillFromRecipe={onFillFromRecipe} />
+      <SavedRecipePicker selectedDate={selectedDate} />
 
       <RecipeDetailSheet
         recipe={recommendedRecipe}
         open={recipeOpen}
         onClose={() => setRecipeOpen(false)}
-        onFillFromRecipe={(recipe) => {
-          setRecipeOpen(false);
-          onFillFromRecipe(recipe);
-        }}
+        selectedDate={selectedDate}
       />
 
       <RecipeNoteSheet
         open={notesOpen}
         onClose={() => setNotesOpen(false)}
         workspaceId={workspaceId}
-        onFillFromRecipe={(recipe) => {
-          setNotesOpen(false);
-          onFillFromRecipe(recipe);
-        }}
+        selectedDate={selectedDate}
       />
 
     </section>

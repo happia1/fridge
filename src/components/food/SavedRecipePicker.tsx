@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { mealRecipeLink } from "@/lib/mealRecipeLink";
 import { useCallback, useEffect, useState } from "react";
 import { IconHeart, IconHeartFilled, IconPlus } from "@tabler/icons-react";
 import { getSavedRecipes, setSavedRecipeFavorite } from "@/app/(main)/food/actions";
@@ -37,7 +39,7 @@ const searchableFilters = [
 const hiddenFilters = ["credit", "course", "favorite", "prep"];
 const filters = searchableFilters.filter(({ key }) => key !== "cuisine" && !hiddenFilters.includes(key));
 
-export function SavedRecipePicker({ onFillFromRecipe }: { onFillFromRecipe: (recipe: NormalizedRecipe) => void }) {
+export function SavedRecipePicker({ selectedDate }: { selectedDate: string }) {
   const { showToast } = useToast();
   const [recipes, setRecipes] = useState<Awaited<ReturnType<typeof getSavedRecipes>> | null>(null);
   const [pendingFavorite, setPendingFavorite] = useState<string | null>(null);
@@ -134,15 +136,14 @@ export function SavedRecipePicker({ onFillFromRecipe }: { onFillFromRecipe: (rec
               <span className="text-xs tabular-nums text-stone">
                 {time.label}
               </span>
-              <button
-                type="button"
-                onClick={() => onFillFromRecipe(recipe)}
+              <Link
+                href={mealRecipeLink(recipe, selectedDate)}
                 aria-label={`${recipe.name}, 끼니 추가`}
                 className="flex min-h-11 shrink-0 items-center gap-0.5 text-xs font-medium text-honey focus-visible:outline focus-visible:outline-2 focus-visible:outline-honey"
               >
                 <IconPlus size={14} aria-hidden />
                 끼니 추가
-              </button>
+              </Link>
             </div>
           </li>
         );
@@ -155,10 +156,7 @@ export function SavedRecipePicker({ onFillFromRecipe }: { onFillFromRecipe: (rec
       recipe={selected}
       open={!!selected}
       onClose={() => setSelected(null)}
-      onFillFromRecipe={(recipe) => {
-        setSelected(null);
-        onFillFromRecipe(recipe);
-      }}
+      selectedDate={selectedDate}
     />
   );
 

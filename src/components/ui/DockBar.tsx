@@ -8,6 +8,7 @@ import { mirror } from "@/lib/homeTheme";
 const TABS = [
   { href: "/home", label: "홈", icon: IconHome },
   { href: "/food", label: "식탁", icon: IconToolsKitchen2 },
+  { href: "/recipes", label: "레시피북", icon: IconNotebook },
   { href: "/shopping", label: "장바구니", icon: IconShoppingCart },
   { href: "/board", label: "게시판", icon: IconLayoutBoard },
 ];

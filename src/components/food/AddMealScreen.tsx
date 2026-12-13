@@ -25,8 +25,6 @@ import { createMeal, updateMeal } from "@/app/(main)/food/actions";
 import { MEAL_TAGS } from "@/lib/mealUtils";
 import { FridgeStockSheet } from "@/components/food/FridgeStockSheet";
 import { RecentMenuSection } from "@/components/food/RecentMenuSection";
-import { RecipeSection } from "@/components/food/RecipeSection";
-import type { NormalizedRecipe } from "@/lib/foodSafetyRecipe";
 import type { FridgeItem, Meal, MealType } from "@/types";
 
 const MEAL_TYPES: MealType[] = ["집밥", "외식", "배달"];
@@ -65,7 +63,6 @@ export function AddMealScreen({
   prefillRecipeUrl,
   fridgeItems,
   existingMeal,
-  catalog,
 }: {
   workspaceId: string;
   defaultDate: string;
@@ -80,7 +77,6 @@ export function AddMealScreen({
   prefillRecipeUrl?: string;
   fridgeItems: FridgeItem[];
   existingMeal?: Meal;
-  catalog?: { recommendedRecipe: NormalizedRecipe | null; recipeNotesCount: number };
 }) {
   const { showToast } = useToast();
   const [tag, setTag] = useState(existingMeal?.tag ?? MEAL_TAGS[0]);
@@ -108,25 +104,6 @@ export function AddMealScreen({
   const [isFetchingRecipe, setIsFetchingRecipe] = useState(false);
   const [fridgeOpen, setFridgeOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
-  const menuSectionRef = useRef<HTMLElement>(null);
-  const recipeMemoRef = useRef(prefillMemo);
-
-  const fillFromRecipe = (recipe: NormalizedRecipe) => {
-    setMainMenu(recipe.name);
-    setImageUrl(recipe.image || null);
-    setVideoId(null);
-    setRecipeTitle(null);
-    setRecipeUrl(recipe.notion?.reference || recipe.notion?.sourceUrl || recipe.notion?.pageUrl || recipe.korean?.sourceUrl || null);
-    setSelectedIngredients(recipe.ingredients);
-    if (!memo.trim() || memo === recipeMemoRef.current) {
-      const recipeMemo = recipe.steps.slice(0, 3).map((step) => step.text).join("\n");
-      recipeMemoRef.current = recipeMemo;
-      setMemo(recipeMemo);
-    }
-    menuSectionRef.current?.scrollIntoView({ block: "start" });
-    showToast("레시피를 끼니에 채웠어요.");
-  };
-
   const cameraFileInputRef = useRef<HTMLInputElement>(null);
   const albumFileInputRef = useRef<HTMLInputElement>(null);
 
@@ -292,7 +269,7 @@ export function AddMealScreen({
           )}
         </section>
 
-        <section ref={menuSectionRef} className={`flex flex-col gap-2 ${SECTION_DIVIDER}`}>
+        <section className={`flex flex-col gap-2 ${SECTION_DIVIDER}`}>
           <span className={mirror.label}>메뉴 (쉼표로 여러 개)</span>
           <div className="flex items-center gap-2">
             <button
@@ -436,9 +413,6 @@ export function AddMealScreen({
             className="px-0 py-2 text-[14px]"
           />
         </section>
-        {catalog && (
-          <RecipeSection workspaceId={workspaceId} {...catalog} onFillFromRecipe={fillFromRecipe} />
-        )}
       </ScrollRegion>
 
       <FridgeStockSheet

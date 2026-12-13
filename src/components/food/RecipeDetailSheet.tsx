@@ -1,5 +1,6 @@
 "use client";
 
+import { mealRecipeLink } from "@/lib/mealRecipeLink";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { IconLoader2 } from "@tabler/icons-react";
@@ -45,11 +46,7 @@ export function RecipeDetailSheet({
     }
 
     if (recipe.notion || recipe.korean) {
-      const params = new URLSearchParams({
-        date: selectedDate ?? "",
-        [recipe.korean ? "koreanRecipe" : "notionRecipe"]: recipe.id,
-      });
-      router.push(`/food/add?${params.toString()}`);
+      router.push(mealRecipeLink(recipe, selectedDate ?? ""));
       return;
     }
 

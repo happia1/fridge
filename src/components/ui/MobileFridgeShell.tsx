@@ -115,7 +115,7 @@ function SidebarLinks({ diaryUrl, onNavigate }: { diaryUrl?: string; onNavigate:
       ["오늘 뭐하지 ↗", diaryUrl && `${diaryUrl.replace(/\/$/, "")}/schedule?view=week&date=${day}`],
     ] },
     { title: "식탁", Icon: IconToolsKitchen2, items: [
-      ["식단 기록", "/food"], ["레시피북", `/food/add?date=${encodeURIComponent(date)}#recipe-catalog-heading`],
+      ["식단 기록", "/food"], ["레시피북", `/recipes?date=${encodeURIComponent(date)}`],
     ] },
     { title: "장바구니", Icon: IconShoppingCart, items: [
       ["집에 뭐 있지", "/shopping?view=stock"], ["장볼 것", "/shopping"], ["구매 기록", "/shopping?view=history"],
@@ -133,7 +133,7 @@ function SidebarLinks({ diaryUrl, onNavigate }: { diaryUrl?: string; onNavigate:
           </summary>
           <ul className="ml-4 border-l border-border-light pl-2">
             {items.map(([label, href]) => href && (
-              <li key={label}><Link href={href} onClick={() => { setHash(new URL(href, window.location.href).hash); onNavigate(); }} aria-current={current === href ? "page" : undefined}
+              <li key={label}><Link href={href} onClick={() => { setHash(new URL(href, window.location.href).hash); onNavigate(); }} aria-current={(current === href || (pathname === "/recipes" && href.startsWith("/recipes?"))) ? "page" : undefined}
                 className="aria-[current=page]:text-honey flex min-h-10 items-center px-2 text-sm text-stone [@media(max-height:680px)]:min-h-9">{label}</Link></li>
             ))}
           </ul>

@@ -11,12 +11,12 @@ export function RecipeNoteSheet({
   open,
   onClose,
   workspaceId,
-  onFillFromRecipe,
+  selectedDate,
 }: {
   open: boolean;
   onClose: () => void;
   workspaceId: string;
-  onFillFromRecipe: (recipe: NormalizedRecipe) => void;
+  selectedDate: string;
 }) {
   const [favorites, setFavorites] = useState<NormalizedRecipe[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -78,10 +78,7 @@ export function RecipeNoteSheet({
         recipe={detailRecipe}
         open={!!detailRecipe}
         onClose={() => setDetailRecipe(null)}
-        onFillFromRecipe={(recipe) => {
-          setDetailRecipe(null);
-          onFillFromRecipe(recipe);
-        }}
+        selectedDate={selectedDate}
       />
     </>
   );
