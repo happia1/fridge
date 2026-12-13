@@ -24,7 +24,7 @@ export function RecipeSection({
   return (
     <section aria-labelledby="recipe-catalog-heading" className="flex min-w-0 flex-col gap-3 border-t border-border-light pt-4">
       <div className="flex flex-wrap items-center justify-between gap-x-3">
-        <h2 id="recipe-catalog-heading" className="text-base font-semibold text-ink">레시피 카탈로그</h2>
+        <h2 id="recipe-catalog-heading" className="scroll-mt-16 text-base font-semibold text-ink">레시피북</h2>
         <button type="button" onClick={() => setNotesOpen(true)} className="min-h-11 text-xs font-medium text-stone">
           레시피 노트 {recipeNotesCount}
         </button>

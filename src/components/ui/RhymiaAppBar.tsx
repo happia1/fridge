@@ -1,4 +1,4 @@
-import { IconCalendar, IconFridge, IconWallet } from "@tabler/icons-react";
+import { IconCalendar, IconFridge, IconSettings, IconWallet } from "@tabler/icons-react";
 
 export function RhymiaAppBar({ diary }: { diary: boolean }) {
   const apps = [
@@ -19,6 +19,7 @@ export function RhymiaAppBar({ diary }: { diary: boolean }) {
             <Icon aria-hidden="true" size={20} stroke={1.75} />
           </a>
         ))}
+        {!diary && <a href="/settings" aria-label="가족 설정" className="grid size-11 place-items-center"><IconSettings size={20} stroke={1.75} aria-hidden /></a>}
       </nav>
     </header>
   );

@@ -1,15 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { IconApps, IconCalendar, IconPlus, IconSettings, IconWallet, IconX } from "@tabler/icons-react";
+import { IconApps, IconPlus, IconX } from "@tabler/icons-react";
 import { mirror } from "@/lib/homeTheme";
 
 const key = "fridge-app-shortcuts";
-const baseShortcuts = [
-  { label: "느린 달력", href: "/schedule", icon: IconCalendar },
-  { label: "설정", href: "/settings", icon: IconSettings },
-];
-
 type Shortcut = { label: string; href: string };
 
 function isShortcut(value: unknown): value is Shortcut {
@@ -22,10 +17,7 @@ function isShortcut(value: unknown): value is Shortcut {
   }
 }
 
-export function AppShortcuts({ diaryUrl, ledgerUrl, customOnly = false }: { diaryUrl?: string; ledgerUrl?: string; customOnly?: boolean }) {
-  const defaults = customOnly ? baseShortcuts.filter(({ href }) => href === "/settings") : (ledgerUrl
-    ? [{ label: "조용한 장부", href: ledgerUrl, icon: IconWallet }, ...baseShortcuts]
-    : baseShortcuts);
+export function AppShortcuts() {
   const [apps, setApps] = useState<Shortcut[]>([]);
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState("");
@@ -54,10 +46,10 @@ export function AppShortcuts({ diaryUrl, ledgerUrl, customOnly = false }: { diar
   return (
     <div>
       <nav aria-label="앱 바로가기" className="flex flex-wrap gap-2 sm:gap-3">
-        {[...defaults, ...apps.map((app) => ({ ...app, icon: IconApps }))].map(({ label, href, icon: Icon }) => (
-          <a key={href} href={href === "/schedule" && diaryUrl ? `${diaryUrl}/schedule` : href} className={`flex w-16 flex-col sm:w-[4.75rem] items-center gap-1 text-center text-xs ${mirror.primary}`}>
+        {apps.map(({ label, href }) => (
+          <a key={href} href={href} className={`flex w-16 flex-col sm:w-[4.75rem] items-center gap-1 text-center text-xs ${mirror.primary}`}>
             <span className="grid h-12 w-12 place-items-center rounded-xl border border-border-light bg-surface">
-              <Icon size={22} stroke={1.75} />
+              <IconApps size={22} stroke={1.75} />
             </span>
             <span className="w-full truncate">{label}</span>
           </a>
@@ -76,7 +68,7 @@ export function AppShortcuts({ diaryUrl, ledgerUrl, customOnly = false }: { diar
           const form = event.currentTarget;
           const data = new FormData(form);
           const app = { label: String(data.get("label") ?? "").trim(), href: String(data.get("href") ?? "").trim() };
-          if (!isShortcut(app) || [...defaults, ...apps].some(({ href }) => href === app.href)) {
+          if (!isShortcut(app) || apps.some(({ href }) => href === app.href)) {
             setError("중복되지 않는 http 또는 https 주소를 입력해 주세요.");
             return;
           }

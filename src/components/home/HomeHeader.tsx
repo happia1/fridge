@@ -4,7 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { IconBell } from "@tabler/icons-react";
 import type { WeatherData } from "@/lib/weather";
-import { AppShortcuts } from "@/components/home/AppShortcuts";
 import { HomeClockWeather } from "@/components/home/HomeClockWeather";
 import { Avatar } from "@/components/ui/Avatar";
 import { AVATAR_SIZE } from "@/lib/uiTokens";
@@ -76,8 +75,6 @@ export function HomeHeader({
           <IconBell size={20} className={mirror.secondary} />
         </Link>
       </div>
-
-      <AppShortcuts customOnly />
 
       <PinnedNoticeBanner memos={pinnedMemos} membersById={membersById} onSelect={setOpenMemo} />
 

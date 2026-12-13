@@ -18,9 +18,11 @@ const DIARY_TABS = [
   { href: "/schedule/diary", label: "다이어리", icon: IconNotebook },
 ];
 
-export function DockBar({ diary = false, fridgeUrl }: {
+export function DockBar({ diary = false, fridgeUrl, inDrawer = false, onNavigate }: {
   diary?: boolean;
   fridgeUrl?: string;
+  inDrawer?: boolean;
+  onNavigate?: () => void;
 }) {
   const pathname = usePathname();
 
@@ -28,7 +30,7 @@ export function DockBar({ diary = false, fridgeUrl }: {
 
   return (
     <nav aria-label={diary ? "느린 달력 탭" : "냉장고 탭"}
-      className="fixed inset-x-0 bottom-0 z-40 flex h-[var(--dock-h)] items-center gap-1 border-t border-border-light bg-cream px-2 pb-[env(safe-area-inset-bottom)]"
+      className={`flex items-center gap-1 border-t border-border-light bg-cream px-2 pb-[env(safe-area-inset-bottom)] ${inDrawer ? "shrink-0 min-h-[calc(58px+env(safe-area-inset-bottom))]" : "fixed inset-x-0 bottom-0 z-40 h-[var(--dock-h)]"}`}
     >
       {tabs.map(({ href, label, icon: Icon }) => {
         const active = pathname === href || (!diary && pathname.startsWith(`${href}/`));
@@ -36,6 +38,7 @@ export function DockBar({ diary = false, fridgeUrl }: {
           <Link
             aria-current={active ? "page" : undefined}
             key={href}
+            onClick={onNavigate}
             href={href}
             className={`relative flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey ${
               active ? `${mirror.primary}` : mirror.secondary

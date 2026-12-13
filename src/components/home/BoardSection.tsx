@@ -146,7 +146,7 @@ export function BoardSection({
 
         <section className="flex flex-col gap-label-gap">
           <div className="flex items-center justify-between">
-            <span className="text-base font-semibold text-ink">메모/공지사항</span>
+            <span id="board-memos" className="scroll-mt-16 text-base font-semibold text-ink">메모/공지사항</span>
             <button
               onClick={() => setAddingPost(true)}
               aria-label="메모 작성"
@@ -198,7 +198,7 @@ export function BoardSection({
         <div className="h-px w-full bg-border-light" />
 
         <section className="flex min-h-0 flex-1 flex-col gap-label-gap">
-          <span className="text-base font-semibold text-ink">메모/공지사항</span>
+          <span id="board-memos" className="scroll-mt-16 text-base font-semibold text-ink">메모/공지사항</span>
           {posts.length === 0 ? (
             <p className="text-sm text-[var(--text-muted)]">등록된 글이 없어요</p>
           ) : (

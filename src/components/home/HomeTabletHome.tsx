@@ -9,7 +9,6 @@ import { AVATAR_SIZE } from "@/lib/uiTokens";
 import { mirror } from "@/lib/homeTheme";
 import { NoticeDetailSheet } from "@/components/board/NoticeDetailSheet";
 import { PinnedNoticeBanner } from "@/components/home/PinnedNoticeBanner";
-import { AppShortcuts } from "@/components/home/AppShortcuts";
 import type { FamilyMemberStatus } from "@/components/home/HomeHeader";
 import type { WorkspaceMemberInfo } from "@/lib/members";
 import type { Notice, NoticeComment } from "@/types";
@@ -64,7 +63,6 @@ export function HomeTabletHome({
       <div className="mx-auto flex max-w-5xl flex-col gap-5 px-2 pb-5 sm:px-4">
         <HomeClockWeather nowIso={nowIso} weather={weather} />
         <TabletFamilyList familyStatus={familyStatus} />
-        <AppShortcuts customOnly />
         <PinnedNoticeBanner memos={pinnedMemos} membersById={membersById} onSelect={setOpenMemo} />
         {overview}
       </div>

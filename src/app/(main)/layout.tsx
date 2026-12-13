@@ -1,6 +1,6 @@
 import { RhymiaAppBar } from "@/components/ui/RhymiaAppBar";
 import { requireWorkspaceContext } from "@/lib/workspace";
-import { DockBar } from "@/components/ui/DockBar";
+import { MobileFridgeShell } from "@/components/ui/MobileFridgeShell";
 import { ShoppingSheetProvider } from "@/components/shopping/ShoppingSheetContext";
 import { TabletHomeRevealProvider } from "@/components/ui/TabletHomeReveal";
 
@@ -15,11 +15,10 @@ export default async function MainLayout({
   return (
     <ShoppingSheetProvider workspaceId={workspaceId}>
       <TabletHomeRevealProvider>
-        <div className="min-h-screen bg-cream pb-[var(--dock-h)] pt-[var(--app-top-inset)]">
-          <RhymiaAppBar diary={diary} />
+        <MobileFridgeShell diary={diary} appBar={<RhymiaAppBar diary={diary} />}
+          diaryUrl={process.env.FRIDGE_DIARY_URL} ledgerUrl={process.env.FRIDGE_LEDGER_URL}>
           {children}
-          <DockBar diary={diary} fridgeUrl={process.env.FRIDGE_HOME_URL} />
-        </div>
+        </MobileFridgeShell>
       </TabletHomeRevealProvider>
     </ShoppingSheetProvider>
   );

@@ -38,7 +38,7 @@ export default async function ShoppingPage({
         {stock ? (
           error ? <p role="alert" className="text-sm text-stone">재료를 불러오지 못했어요.</p>
             : <FridgeStockPanel workspaceId={workspaceId} items={items ?? []} />
-        ) : <ShoppingTabbedPanel workspaceId={workspaceId} />}
+        ) : <ShoppingTabbedPanel tab={view === "history" ? "history" : "list"} workspaceId={workspaceId} />}
       </section>
     </TabPageFrame>
   );

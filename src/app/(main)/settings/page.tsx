@@ -1,3 +1,4 @@
+import { AppShortcuts } from "@/components/home/AppShortcuts";
 import Link from "next/link";
 import { IconArrowLeft } from "@tabler/icons-react";
 import { requireWorkspaceContext } from "@/lib/workspace";
@@ -110,6 +111,8 @@ export default async function SettingsPage() {
           </p>
         </div>
       </section>
+
+      <section aria-label="앱 바로가기"><AppShortcuts /></section>
 
       {!process.env.FRIDGE_PERSONAL_EMAIL && (
         <form action={signOut}>
